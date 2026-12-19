@@ -1,0 +1,90 @@
+/* Shared styles for atharvu007.github.io */
+:root {
+  --board: #12432F;       /* PCB green */
+  --silk: #F2F2EA;        /* silkscreen white */
+  --muted: #B9CDBF;
+  --line: rgba(242, 242, 234, 0.16);
+  --copper: #D39A52;
+  --copper-hi: #F4CB94;
+  --max: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--board);
+  color: var(--silk);
+  font-family: Barlow, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: var(--copper); text-decoration: none; }
+a:hover { color: var(--copper-hi); }
+a:focus-visible { outline: 2px solid var(--silk); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+
+h1, h2, h3, .mark { font-family: "Chakra Petch", system-ui, sans-serif; }
+
+/* Nav */
+.nav {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  justify-content: space-between; align-items: center;
+  padding-top: 28px; padding-bottom: 28px;
+}
+.nav .mark { font-weight: 600; font-size: 18px; color: var(--silk); }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; font-size: 16px; }
+
+/* Intro */
+.intro { padding-top: 88px; padding-bottom: 96px; }
+.intro h1 {
+  margin: 0; font-size: clamp(44px, 8vw, 72px);
+  line-height: 1; font-weight: 700; letter-spacing: -0.01em;
+}
+.intro p { margin: 24px 0 0; max-width: 34em; font-size: 20px; color: #DCE6DE; }
+.trace {
+  display: block; width: 72px; height: 3px; margin-bottom: 28px;
+  background: var(--copper); border-radius: 2px;
+}
+
+/* Section label */
+.label {
+  margin: 0 0 8px; font-family: "Chakra Petch", sans-serif;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+/* Project list */
+.projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.project {
+  display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 24px;
+  align-items: baseline; padding: 28px 0; border-bottom: 1px solid var(--line);
+}
+.project .ref { font-family: "Chakra Petch", sans-serif; font-weight: 600; font-size: 15px; color: var(--copper); }
+.project h2 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.25; }
+.project h2 a { color: var(--silk); }
+.project h2 a:hover { color: var(--copper-hi); }
+.project h2 a::after { content: " \2192"; color: var(--copper); }
+.project .year { font-size: 15px; color: var(--muted); white-space: nowrap; }
+.project p { grid-column: 2 / 4; margin: 0; color: #DCE6DE; max-width: 40em; }
+.project .note { grid-column: 2 / 4; margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+
+/* Footer */
+.footer {
+  display: flex; flex-wrap: wrap; gap: 28px;
+  padding-top: 72px; padding-bottom: 56px; font-size: 16px;
+}
+.footer .fine { margin-left: auto; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .intro { padding-top: 48px; padding-bottom: 64px; }
+  .project { grid-template-columns: 40px 1fr; }
+  .project .year { grid-column: 2; }
+  .project p, .project .note { grid-column: 2; }
+  .footer .fine { margin-left: 0; width: 100%; }
+}
