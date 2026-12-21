@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portable Aircraft Radar | Atharv Uddi</title>
+  <meta name="description" content="Build log for a handheld ADS-B receiver on a Raspberry Pi 4B that shows the aircraft you point it at.">
+  <meta name="theme-color" content="#161817">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="nav mono" aria-label="Main">
+    <a href="../">Atharv Uddi_</a>
+    <ul>
+      <li><a href="../#projects">Projects_</a></li>
+      <li><a href="../resume.pdf">Resume_</a></li>
+      <li><a href="#contact">Contact_</a></li>
+    </ul>
+  </nav>
+
+  <main class="log">
+    <header class="log-hero">
+      <div>
+        <h1 class="display">Portable<br>Aircraft Radar</h1>
+        <p class="intro">A handheld ADS-B receiver. Point it at the sky and it shows the aircraft in that direction, with their route, altitude and distance.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Built</dt><dd>Nov to Dec 2026</dd></div>
+        <div><dt>For</dt><dd>CMU 15&#8209;112 term project</dd></div>
+        <div><dt>Result</dt><dd>1st of ~500 students</dd></div>
+        <div><dt>Runs on</dt><dd>Raspberry Pi 4B, Python</dd></div>
+      </dl>
+    </header>
+
+    <!-- To add a picture, replace a slot div with:
+         <img class="shot" src="../images/radar/NAME.jpg" alt="What the picture shows"> -->
+    <div class="slot mono wide">Photo: the radar in your hands outdoors, with a plane on the screen.</div>
+
+    <section class="log-row">
+      <h2>What it does</h2>
+      <div class="log-body">
+        <p>Aircraft broadcast their position over ADS-B radio. The radar receives those broadcasts directly, works out where you are and which way you are facing, and draws the planes around you on a map that turns as you turn.</p>
+        <p>Planes inside a forward wedge are highlighted and listed first. A second view shows the sky ahead, with nearby buildings and terrain drawn in 3D. Hold the crosshair on a plane for a second and it names it.</p>
+        <div class="slots">
+          <div class="slot mono">Screenshot: the main radar screen with a few planes in the wedge.</div>
+          <div class="slot mono">Screenshot or short clip: the sky view locked on to a plane.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>Hardware</h2>
+      <div class="log-body">
+        <table class="parts">
+          <thead><tr><th scope="col">Part</th><th scope="col">Connection</th><th scope="col">Job</th></tr></thead>
+          <tbody>
+            <tr><td>Raspberry Pi 4B, 4 GB</td><td class="mono">Host</td><td>Decoding, sensor fusion and display</td></tr>
+            <tr><td>1090 MHz ADS-B receiver</td><td class="mono">USB</td><td>Live aircraft positions</td></tr>
+            <tr><td>u-blox 7 GPS</td><td class="mono">USB, 1 Hz</td><td>Where you are</td></tr>
+            <tr><td>LSM9DS1 9-axis IMU</td><td class="mono">I&#178;C</td><td>Heading, tilt and walking detection</td></tr>
+            <tr><td>7-inch 800&#215;480 touchscreen</td><td class="mono">DSI</td><td>Interface</td></tr>
+            <tr><td>10,000 mAh battery</td><td class="mono">Power</td><td>Untethered use</td></tr>
+          </tbody>
+        </table>
+        <p>Everything sits in a 3D-printed enclosure. Flightradar24’s Pi24 image decodes the radio signal; the app reads its aircraft list and adds everything else.</p>
+        <div class="slots">
+          <div class="slot mono">Photo: the open enclosure, with the Pi, receiver, GPS and IMU visible.</div>
+          <div class="slot mono">Diagram: how the parts connect, with each bus labeled.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>Heading and tilt</h2>
+      <div class="log-body">
+        <p>The radar is only useful if it knows where it is pointed. The IMU has no fusion on the chip, so the app reads the accelerometer, gyroscope and magnetometer 25 times a second and combines them itself.</p>
+        <p>The gyroscope follows quick turns. The accelerometer and magnetometer slowly pull the estimate back, so it doesn’t drift. The result is corrected from magnetic to true north for the current location, about 9° in Pittsburgh.</p>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>Walking or standing still</h2>
+      <div class="log-body">
+        <p>GPS wanders even when you don’t. With the radar sitting still for 10 minutes, its position drifted as far as 21 m from the average. Smoothing hides that, but it also makes the map lag when you walk.</p>
+        <p>So the IMU decides which one to do. A 0.8 to 3 Hz band-pass filter on the accelerometer isolates the bounce of footsteps. While you walk, the position follows the last five fixes. When you stop, it holds and averages.</p>
+        <dl class="specs">
+          <div><dt>false alarms while standing and looking around</dt><dd>0</dd></div>
+          <div><dt>to notice a walk, across three indoor test walks</dt><dd>2.7&#8211;5.7 s</dd></div>
+          <div><dt>median GPS error at rest, down from 11.2 m after moving the GPS</dt><dd>5.2 m</dd></div>
+        </dl>
+        <div class="slot mono plot">Plot: filtered accelerometer signal while standing, looking around and walking, with the detection threshold.</div>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>Debugging</h2>
+      <div class="log-body">
+        <article class="bug">
+          <h3>The compass read a field that wasn’t there</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>Calibration failed. The magnetometer’s z axis stayed near &#8722;1.5 gauss, more than three times Earth’s field.</dd></div>
+            <div><dt>Measured</dt><dd>Moving and unplugging the GPS changed nothing, which ruled out a magnet in its base. Flipping the device showed a constant &#8722;1.19 gauss offset that moved with the sensor.</dd></div>
+            <div><dt>Changed</dt><dd>The calibration fit now centers on the average reading instead of zero, so a fixed offset subtracts out.</dd></div>
+          </dl>
+          <div class="slot mono plot">Plot: magnetometer readings before and after calibration.</div>
+        </article>
+        <article class="bug">
+          <h3>The IMU wasn’t the part I planned for</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>The design assumed a BNO055, which does its own fusion. Nothing answered at its address.</dd></div>
+            <div><dt>Measured</dt><dd>An I&#178;C scan found devices at 0x6B and 0x1E. Their ID registers matched an LSM9DS1.</dd></div>
+            <div><dt>Changed</dt><dd>Kept the board and moved the sensor fusion into the app.</dd></div>
+          </dl>
+        </article>
+        <article class="bug">
+          <h3>The Pi was running short on voltage</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>The Pi’s supply voltage had dipped, and it had slowed itself down in response.</dd></div>
+            <div><dt>Measured</dt><dd>Its power status read 0x50000: both had happened since it last started up.</dd></div>
+            <div><dt>Changed</dt><dd>I had overclocked the Pi, so I removed the overclock. The status then read 0x0, with no warnings, at the start and end of a 10-minute test.</dd></div>
+          </dl>
+        </article>
+        <article class="bug">
+          <h3>The app couldn’t open the screen</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>The display server kept quitting and the screen flickered.</dd></div>
+            <div><dt>Measured</dt><dd>The log changed from “permission denied” to “device busy” once permissions were fixed. Pi24’s own full-screen browser was already holding the display.</dd></div>
+            <div><dt>Changed</dt><dd>Turned off that one service and left the ADS-B decoder running.</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>Working offline</h2>
+      <div class="log-body">
+        <p>The radar doesn’t need internet. Aircraft types, airline routes, airports and maps are all stored on the device. The sky view alone uses 6.27 million building outlines plus terrain for all of Pennsylvania, packed into 126 MB. The app loads only the map squares around you.</p>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>My role</h2>
+      <div class="log-body">
+        <p>I used AI coding tools (Claude, Grok and Codex) to write much of the code. I reviewed their work thoroughly, and debugged and cleaned up the code myself.</p>
+      </div>
+    </section>
+
+    <section class="log-row">
+      <h2>Since the course</h2>
+      <div class="log-body">
+        <p>I’ve kept building after the term project. The map grew from Pittsburgh to the whole state, tapping a plane now opens its route and details, and a new station mode turns the radar into a fixed display with flight trails.</p>
+        <p class="credit">Building data &#169; OpenStreetMap contributors, Overture Maps Foundation (ODbL).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="contact">
+    <a class="email display" href="mailto:atharvuddi@gmail.com">atharvuddi<wbr>@gmail.com</a>
+    <div class="contact-foot mono">
+      <div><a href="../#projects">All projects_</a><a href="https://github.com/AtharvU007">GitHub_</a><a href="../resume.pdf">Resume_</a></div>
+      <span>&#169; 2026 Atharv Uddi</span>
+    </div>
+  </footer>
+</body>
+</html>
