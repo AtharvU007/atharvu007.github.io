@@ -97,12 +97,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--led); outline-o
 .project { border-top: 1px solid var(--rule); }
 
 .project-head { margin: 0; }
-.project-btn {
-  all: unset; box-sizing: border-box; cursor: pointer;
+.project-title {
   display: flex; gap: 24px; align-items: baseline;
-  width: 100%; padding: 24px 0 28px;
+  padding: 24px 0 28px; font-weight: 400;
 }
-.project-btn:focus-visible { outline: 2px solid var(--led); outline-offset: 3px; }
 .ref {
   flex: none; width: 48px;
   display: flex; align-items: center; gap: 8px;
@@ -120,8 +118,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--led); outline-o
 }
 .project.is-active .ref { color: var(--led); }
 .project.is-active .ref::before { background: var(--led); }
-.project.is-active .name,
-.project-btn:hover .name { color: var(--ink); }
+.project.is-active .name { color: var(--ink); }
+a.project-title:hover .name { color: var(--led); }
 
 .panel { display: flex; flex-direction: column; gap: 28px; }
 .slot {
@@ -144,25 +142,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--led); outline-o
 .panel-link { align-self: flex-start; padding: 6px 0; }
 .panel-note { margin: 0; color: var(--muted); }
 
-/* Desktop: names on the left, the active project's panel sticks on the right */
+/* Desktop: one row per project, name on the left and details on the right.
+   The name stays in view while its own details scroll past. */
 @media (min-width: 900px) {
-  .projects {
+  .project {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     column-gap: 56px;
+    padding: 32px 0 72px;
   }
-  .project { display: contents; }
-  .project-head { grid-column: 1; border-top: 1px solid var(--rule); min-height: 26vh; }
-  .project:nth-child(1) .project-head { grid-row: 1; }
-  .project:nth-child(2) .project-head { grid-row: 2; }
-  .project:nth-child(3) .project-head { grid-row: 3; }
-  .panel {
-    grid-column: 2; grid-row: 1 / span 3;
-    align-self: start; position: sticky; top: 32px;
-    opacity: 0; visibility: hidden;
-  }
-  /* Only the incoming panel fades, so two panels never show at once */
-  .project.is-active .panel { opacity: 1; visibility: visible; transition: opacity 0.3s ease; }
+  .project-head { align-self: start; position: sticky; top: 24px; }
+  .project-title { padding: 0; }
+  /* Short enough that photo, text and link fit on a laptop screen together */
+  .panel .slot { aspect-ratio: 3 / 2; max-height: 46vh; }
 }
 
 /* ---------- Project pages ---------- */
@@ -234,7 +226,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--led); outline-o
   .hero-side { flex-basis: 100%; }
   .projects-section { padding-top: 56px; padding-bottom: 24px; }
   .section-head { margin-bottom: 24px; }
-  .project-btn { flex-direction: column; gap: 16px; padding: 24px 0 20px; cursor: default; }
+  .project-title { flex-direction: column; gap: 16px; padding: 24px 0 20px; }
   .name { font-size: 26px; color: var(--ink); }
   .ref::before { display: none; }
   .project.is-active .ref::before { display: block; }
@@ -262,5 +254,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--led); outline-o
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cursor, .led { animation: none; }
-  .name, .panel { transition: none; }
+  .name { transition: none; }
 }
