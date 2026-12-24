@@ -57,7 +57,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .hero h1 {
   flex: 1 1 560px; margin: 0;
   font-size: clamp(56px, 8vw, 116px);
-  line-height: 0.92; letter-spacing: -0.03em;
+  line-height: 0.92; letter-spacing: 0.02em;
 }
 .cursor { font-weight: 400; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
