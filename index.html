@@ -10,11 +10,60 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
   <nav class="nav" aria-label="Main">
-    <a href="./">Atharv Uddi</a>
+    <div class="brand">
+      <button class="hall" type="button" aria-label="Dark mode" aria-pressed="true" title="Switch to light mode">
+        <svg viewBox="0 0 48 58" aria-hidden="true">
+          <defs>
+            <path id="arches" d="M15.8 36V15.8a2.2 2.2 0 0 1 4.4 0V36zM21.8 36V15.8a2.2 2.2 0 0 1 4.4 0V36zM27.8 36V15.8a2.2 2.2 0 0 1 4.4 0V36z"/>
+            <path id="gable" d="M24 27 42 36.5V39H6v-2.5z"/>
+            <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(24 23) scale(36 24)">
+              <stop offset="0" stop-color="#FFC800" stop-opacity="0.95"/>
+              <stop offset="0.18" stop-color="#FFC400" stop-opacity="0.72"/>
+              <stop offset="0.36" stop-color="#FFBE00" stop-opacity="0.42"/>
+              <stop offset="0.55" stop-color="#FFB800" stop-opacity="0.19"/>
+              <stop offset="0.77" stop-color="#FFB000" stop-opacity="0.05"/>
+              <stop offset="1" stop-color="#FFB000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="24" cy="24" r="14">
+              <stop offset="0" stop-color="#FFF0A0"/>
+              <stop offset="0.45" stop-color="#FFD533"/>
+              <stop offset="1" stop-color="#FFB400"/>
+            </radialGradient>
+            <radialGradient id="spill" gradientUnits="userSpaceOnUse" cx="24" cy="25" r="17">
+              <stop offset="0" stop-color="#FFC61A" stop-opacity="0.9"/>
+              <stop offset="0.6" stop-color="#FFD05A" stop-opacity="0.4"/>
+              <stop offset="1" stop-color="#FFD978" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+            <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.9"/></filter>
+          </defs>
+          <!-- light in the air around the tower -->
+          <g class="light glow">
+            <ellipse cx="24" cy="23" rx="36" ry="24" fill="url(#halo)"/>
+            <path filter="url(#soft)" fill="url(#halo)" d="M24 23 66 9V37zM24 23-18 9V37z"/>
+          </g>
+          <!-- cap, railing, cornice, arched drum -->
+          <path d="M19 5.5V2.5q5-2 10 0v3zM12.5 3.5h1.7v2h-1.7zM15.8 3.5h1.7v2h-1.7zM30.5 3.5h1.7v2h-1.7zM33.8 3.5h1.7v2h-1.7zM11 6.3h26l-1.2 3.7H12.2z"/>
+          <path fill-rule="evenodd" d="M12.4 11h23.2v25H12.4zM15.8 36V15.8a2.2 2.2 0 0 1 4.4 0V36zM21.8 36V15.8a2.2 2.2 0 0 1 4.4 0V36zM27.8 36V15.8a2.2 2.2 0 0 1 4.4 0V36zM12.4 36V13.6a1.8 2.2 0 0 1 1.8 2.2V36zM35.6 36V13.6a1.8 2.2 0 0 0-1.8 2.2V36z"/>
+          <g class="light">
+            <use href="#arches" fill="url(#lamp)"/>
+            <use href="#arches" fill="#FFC928" opacity="0.5" filter="url(#bloom)"/>
+            <path d="M12.4 36V13.6a1.8 2.2 0 0 1 1.8 2.2V36zM35.6 36V13.6a1.8 2.2 0 0 0-1.8 2.2V36z" fill="#FFCB1F" filter="url(#bloom)"/>
+          </g>
+          <!-- gable, entrance arch, wings -->
+          <use href="#gable"/>
+          <use class="light" href="#gable" fill="url(#spill)"/>
+          <path fill-rule="evenodd" d="M9 40.5h30V56H9zM17.5 56V47.5a6.5 6.5 0 0 1 13 0V56z"/>
+          <path d="M0 45.5h9.5V56H0zM38.5 45.5H48V56h-9.5z"/>
+        </svg>
+      </button>
+      <a href="./">Atharv Uddi</a>
+    </div>
     <ul>
       <li><a href="#projects">Projects</a></li>
       <li><a href="resume.pdf">Resume</a></li>
