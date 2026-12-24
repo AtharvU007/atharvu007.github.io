@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portable Aircraft Radar | Atharv Uddi</title>
   <meta name="description" content="Build log for a handheld ADS-B receiver on a Raspberry Pi 4B that shows the aircraft you point it at.">
-  <meta name="theme-color" content="#161817">
+  <meta name="theme-color" content="#C41230">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-  <nav class="nav mono" aria-label="Main">
-    <a href="../">Atharv Uddi_</a>
+  <nav class="nav" aria-label="Main">
+    <a href="../">Atharv Uddi</a>
     <ul>
-      <li><a href="../#projects">Projects_</a></li>
-      <li><a href="../resume.pdf">Resume_</a></li>
-      <li><a href="#contact">Contact_</a></li>
+      <li><a href="../#projects">Projects</a></li>
+      <li><a href="../resume.pdf">Resume</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
 
@@ -37,7 +37,7 @@
 
     <!-- To add a picture, replace a slot div with:
          <img class="shot" src="../images/radar/NAME.jpg" alt="What the picture shows"> -->
-    <div class="slot mono wide">Photo: the radar in your hands outdoors, with a plane on the screen.</div>
+    <div class="slot wide">Photo: the radar in your hands outdoors, with a plane on the screen.</div>
 
     <section class="log-row">
       <h2>What it does</h2>
@@ -45,8 +45,8 @@
         <p>Aircraft broadcast their position over ADS-B radio. The radar receives those broadcasts directly, works out where you are and which way you are facing, and draws the planes around you on a map that turns as you turn.</p>
         <p>Planes inside a forward wedge are highlighted and listed first. A second view shows the sky ahead, with nearby buildings and terrain drawn in 3D. Hold the crosshair on a plane for a second and it names it.</p>
         <div class="slots">
-          <div class="slot mono">Screenshot: the main radar screen with a few planes in the wedge.</div>
-          <div class="slot mono">Screenshot or short clip: the sky view locked on to a plane.</div>
+          <div class="slot">Screenshot: the main radar screen with a few planes in the wedge.</div>
+          <div class="slot">Screenshot or short clip: the sky view locked on to a plane.</div>
         </div>
       </div>
     </section>
@@ -57,18 +57,18 @@
         <table class="parts">
           <thead><tr><th scope="col">Part</th><th scope="col">Connection</th><th scope="col">Job</th></tr></thead>
           <tbody>
-            <tr><td>Raspberry Pi 4B, 4 GB</td><td class="mono">Host</td><td>Decoding, sensor fusion and display</td></tr>
-            <tr><td>1090 MHz ADS-B receiver</td><td class="mono">USB</td><td>Live aircraft positions</td></tr>
-            <tr><td>u-blox 7 GPS</td><td class="mono">USB, 1 Hz</td><td>Where you are</td></tr>
-            <tr><td>LSM9DS1 9-axis IMU</td><td class="mono">I&#178;C</td><td>Heading, tilt and walking detection</td></tr>
-            <tr><td>7-inch 800&#215;480 touchscreen</td><td class="mono">DSI</td><td>Interface</td></tr>
-            <tr><td>10,000 mAh battery</td><td class="mono">Power</td><td>Untethered use</td></tr>
+            <tr><td>Raspberry Pi 4B, 4 GB</td><td>Host</td><td>Decoding, sensor fusion and display</td></tr>
+            <tr><td>1090 MHz ADS-B receiver</td><td>USB</td><td>Live aircraft positions</td></tr>
+            <tr><td>u-blox 7 GPS</td><td>USB, 1 Hz</td><td>Where you are</td></tr>
+            <tr><td>LSM9DS1 9-axis IMU</td><td>I&#178;C</td><td>Heading, tilt and walking detection</td></tr>
+            <tr><td>7-inch 800&#215;480 touchscreen</td><td>DSI</td><td>Interface</td></tr>
+            <tr><td>10,000 mAh battery</td><td>Power</td><td>Untethered use</td></tr>
           </tbody>
         </table>
         <p>Everything sits in a 3D-printed enclosure. Flightradar24’s Pi24 image decodes the radio signal; the app reads its aircraft list and adds everything else.</p>
         <div class="slots">
-          <div class="slot mono">Photo: the open enclosure, with the Pi, receiver, GPS and IMU visible.</div>
-          <div class="slot mono">Diagram: how the parts connect, with each bus labeled.</div>
+          <div class="slot">Photo: the open enclosure, with the Pi, receiver, GPS and IMU visible.</div>
+          <div class="slot">Diagram: how the parts connect, with each bus labeled.</div>
         </div>
       </div>
     </section>
@@ -91,7 +91,7 @@
           <div><dt>to notice a walk, across three indoor test walks</dt><dd>2.7&#8211;5.7 s</dd></div>
           <div><dt>median GPS error at rest, down from 11.2 m after moving the GPS</dt><dd>5.2 m</dd></div>
         </dl>
-        <div class="slot mono plot">Plot: filtered accelerometer signal while standing, looking around and walking, with the detection threshold.</div>
+        <div class="slot plot">Plot: filtered accelerometer signal while standing, looking around and walking, with the detection threshold.</div>
       </div>
     </section>
 
@@ -105,7 +105,7 @@
             <div><dt>Measured</dt><dd>Moving and unplugging the GPS changed nothing, which ruled out a magnet in its base. Flipping the device showed a constant &#8722;1.19 gauss offset that moved with the sensor.</dd></div>
             <div><dt>Changed</dt><dd>The calibration fit now centers on the average reading instead of zero, so a fixed offset subtracts out.</dd></div>
           </dl>
-          <div class="slot mono plot">Plot: magnetometer readings before and after calibration.</div>
+          <div class="slot plot">Plot: magnetometer readings before and after calibration.</div>
         </article>
         <article class="bug">
           <h3>The IMU wasn’t the part I planned for</h3>
@@ -159,8 +159,8 @@
 
   <footer id="contact" class="contact">
     <a class="email display" href="mailto:atharvuddi@gmail.com">atharvuddi<wbr>@gmail.com</a>
-    <div class="contact-foot mono">
-      <div><a href="../#projects">All projects_</a><a href="https://github.com/AtharvU007">GitHub_</a><a href="../resume.pdf">Resume_</a></div>
+    <div class="contact-foot">
+      <div><a href="../#projects">All projects</a><a href="https://github.com/AtharvU007">GitHub</a><a href="../resume.pdf">Resume</a></div>
       <span>&#169; 2026 Atharv Uddi</span>
     </div>
   </footer>
