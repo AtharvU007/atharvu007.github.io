@@ -323,7 +323,7 @@ a.project-title:hover .name { color: var(--mark); }
   overflow: visible; fill: #3A3A3E; transform: translateY(calc((1 - var(--rise, 1)) * 62%));
 }
 /* Dim before it is reached, but always on */
-.beacon .light { opacity: calc(0.22 + 0.78 * var(--lit, 1)); }
+.beacon .light { opacity: calc(0.22 + 0.78 * var(--lit, 0)); }
 .beacon .glow { mix-blend-mode: screen; }
 .beacon .glow > * { animation: drift 13s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 @keyframes hall-rise { from { transform: translateY(62%); } to { transform: none; } }
