@@ -149,7 +149,6 @@ a.project-title:hover .name { color: var(--mark); }
 }
 .panel-link:hover { background: var(--text); color: var(--page); text-decoration: none; }
 .panel-link:focus-visible { outline-color: var(--text); }
-.panel-note { margin: 0; font-size: 15px; color: var(--quiet); }
 
 /* Desktop: one row per project, name on the left and details on the right.
    The name stays in view while its own details scroll past. */
@@ -191,6 +190,10 @@ a.project-title:hover .name { color: var(--mark); }
   padding: 72px var(--pad) 200px;
 }
 .log-hero > div { flex: 1 1 520px; }
+/* A project page with no write-up yet: the red heading fills the screen down to the footer */
+.heading-only { display: flex; flex-direction: column; min-height: 100vh; }
+.heading-only .log { flex: 1; display: flex; flex-direction: column; padding-bottom: 0; }
+.heading-only .log-hero { flex: 1; align-content: flex-start; padding-bottom: 72px; }
 .log-hero h1 { margin: 0 0 20px; font-size: clamp(42px, 5.6vw, 80px); line-height: 0.98; letter-spacing: -0.025em; }
 .log-hero .intro { max-width: 36em; }
 
@@ -265,6 +268,7 @@ a.project-title:hover .name { color: var(--mark); }
   .log { padding-bottom: 48px; }
   .log-hero { padding-top: 40px; padding-bottom: 136px; gap: 24px; }
   .log-hero > div, .facts { flex-basis: 100%; }
+  .heading-only .log-hero { padding-bottom: 48px; }
   .slot.wide { margin-top: -104px; }
   .slot.wide, .slot.plot { aspect-ratio: 4 / 3; }
   .log-row { grid-template-columns: minmax(0, 1fr); padding: 40px 0; }
