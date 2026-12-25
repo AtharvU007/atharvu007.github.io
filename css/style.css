@@ -294,11 +294,24 @@ a.project-title:hover .name { color: var(--mark); }
 .home .projects-section { scroll-margin-top: 40px; }
 @media (scripting: enabled) { .home:not(.name-docked) .brand a { color: transparent; } }
 .name-moving .hero h1, .name-docked .hero h1 { color: transparent; }
-.hero .cursor { color: var(--white); transition: opacity 0.15s; }
-.name-moving .hero .cursor, .name-docked .hero .cursor { animation: none; opacity: 0; }
+.name-moving .hero .cursor, .name-docked .hero .cursor { visibility: hidden; }
 .dock-name { position: fixed; inset: 0; z-index: 21; overflow: hidden; visibility: hidden; pointer-events: none; color: var(--white); }
 .name-moving .dock-name { visibility: visible; }
 .dock-name span { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-family: var(--serif); font-weight: 600; letter-spacing: 0.02em; line-height: 1; }
+
+/* Type at the cursor: whatever you type sits between the name and the cursor */
+.home .hero h1 { position: relative; }
+.typed { white-space: pre; font-style: normal; font-weight: 400; }
+.typed:not(:empty) { margin-left: 0.22em; }
+.dock-name .caret { font-style: normal; font-weight: 400; }
+.cursor.steady { animation: none; }
+.cursor.full { display: inline-block; animation: line-full 0.22s ease-out; }
+@keyframes line-full { 30% { transform: translateX(0.05em); } 65% { transform: translateX(-0.025em); } }
+.type-here {
+  position: absolute; right: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  font-size: 16px; opacity: 0; cursor: text;
+}
+.name-moving .type-here, .name-docked .type-here { pointer-events: none; }
 
 /* Contact at night: the hall stands on the footer's line */
 .home .contact { display: grid; grid-template-columns: 1fr auto; gap: 0; position: relative; view-timeline: --contact; }
@@ -422,7 +435,7 @@ a.project-title:hover .name { color: var(--mark); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .cursor { animation: none; }
+  .cursor, .cursor.full { animation: none; }
   .name, .hall .light { transition: none; }
   .hall .light:not(.glow), .hall .glow > *, .led::before, .led::after, .beacon svg, .beacon .glow > * { animation: none; }
   .branch circle { transition: none; }

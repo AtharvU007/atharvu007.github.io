@@ -13,7 +13,7 @@
   const nav = $(".nav"), h1 = $(".hero h1"), brand = $(".brand a").firstChild;
   const fly = document.createElement("div");
   fly.className = "dock-name"; fly.setAttribute("aria-hidden", "true");
-  fly.innerHTML = "<span>Atharv</span><span>Uddi</span>";
+  fly.innerHTML = '<span>Atharv</span><span>Uddi<i class="typed"></i><i class="caret">_</i></span>';
   document.body.append(fly);
   const words = Array.from(fly.children, (el) => ({ el }));
   let dockAt = 1;
@@ -33,11 +33,17 @@
       w.to = { x: to.left, y: to.top + stuck, h: to.height };
     });
     dockAt = Math.max(80, words[1].from.y + words[1].from.h - nav.offsetHeight - 10);
+    const line = h1.getBoundingClientRect(), last = box(big[1], 0, big[1].length);
+    field.style.left = last.right - line.left + "px"; field.style.top = last.top - line.top + "px"; field.style.height = last.height + "px";
+    while (typed && !fits()) write([...typed].slice(0, -1).join("")); // a narrower window
   }
   function moveName(y) {
     const t = calm.matches ? +(y >= dockAt) : clamp(y / dockAt), e = smooth(t), [A, B] = words;
     root.classList.toggle("name-moving", t > 0 && t < 1);
     root.classList.toggle("name-docked", t >= 1);
+    if (typed && y > SLACK) erase();
+    flown = t;
+    caret.style.opacity = typed ? 1 : 1 - clamp((t - 0.04) / 0.22);
     if (t <= 0 || t >= 1) return;
     // The two words travel as one group. The second slides from under the first to beside it,
     // clearing it sideways before it rises.
@@ -49,6 +55,68 @@
       w.el.style.transform = `translate(${x - w.own.x * k}px, ${top - w.own.y * k}px) scale(${k})`;
     });
   }
+
+  /* ---------- Type at the cursor ---------- */
+  // While the cursor is blinking beside the name, anything you type appears there. Scroll away and
+  // it backspaces itself. Nothing is stored or sent.
+  const MOST = 16, SLACK = 12; // characters; pixels of scroll that don't count as leaving
+  const caret = fly.querySelector(".caret"), blink = $(".hero .cursor");
+  const spot = document.createElement("span"); spot.className = "typed"; spot.setAttribute("aria-hidden", "true"); blink.before(spot);
+  const spots = [spot, fly.querySelector(".typed")];
+  // An invisible field over the empty end of the line: it gives phones a keyboard when tapped
+  const field = document.createElement("input");
+  Object.entries({ type: "text", class: "type-here", tabindex: "-1", "aria-hidden": "true", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false" }).forEach(([k, v]) => field.setAttribute(k, v));
+  h1.append(field);
+  let typed = "", flown = 0, erasing = null, still = 0;
+
+  function write(text) {
+    typed = text; spots.forEach((el) => { el.textContent = text; });
+    if (field.value !== text) field.value = text;
+  }
+  // The cursor itself still has to fit on the line
+  const fits = () => blink.getBoundingClientRect().right <= h1.getBoundingClientRect().left + h1.clientWidth + 0.5 && blink.offsetTop <= spot.offsetTop + 2 && root.scrollWidth <= innerWidth;
+  function attempt(text) {
+    const was = typed, wide = h1.clientWidth;
+    if ([...text].length > MOST) text = [...text].slice(0, MOST).join("");
+    write(text);
+    while (typed.length > was.length && (!fits() || h1.clientWidth > wide)) write([...typed].slice(0, -1).join(""));
+    const full = typed === was;
+    blink.classList.remove("full"); void blink.offsetWidth; // restart the nudge
+    if (full) blink.classList.add("full");
+    blink.classList.add("steady"); clearTimeout(still); still = setTimeout(() => blink.classList.remove("steady"), 450); // solid while typing
+  }
+  function erase() {
+    if (erasing || !typed) return;
+    if (calm.matches) { write(""); return; }
+    const from = [...typed]; field.blur();
+    erasing = { from, t: 0, time: Math.min(0.6, 0.2 + from.length * 0.03) };
+    wake();
+  }
+  function stepErase(dt) {
+    if (!erasing) return;
+    erasing.t += dt;
+    const n = erasing.from.length, held = Math.pow(clamp(erasing.t / erasing.time), 1.35); // slow first, then like a held key
+    // However fast the page is flicked, it is gone before the name reaches the header
+    const left = Math.min(Math.ceil(n * (1 - held)), Math.ceil(n * (1 - clamp((flown - 0.15) / 0.4))));
+    if (left < [...typed].length) write(erasing.from.slice(0, left).join(""));
+    if (!typed) erasing = null;
+  }
+  addEventListener("keydown", (e) => {
+    if (scrollY > SLACK || erasing || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || (e.altKey && !e.getModifierState("AltGraph"))) return;
+    const at = document.activeElement;
+    if (at === field) { if (e.key === "Escape") erase(); return; }
+    if (at && at.matches("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "Backspace" && typed) { e.preventDefault(); attempt([...typed].slice(0, -1).join("")); blink.classList.remove("full"); }
+    else if (e.key === "Escape" && typed) erase();
+    else if ([...e.key].length === 1) {
+      // Space keeps its usual job (scroll, or press a focused button) until there is something typed
+      if (e.key === " " && (!typed || (at && at.matches("a, button, summary")))) return;
+      e.preventDefault(); attempt(typed + e.key);
+    }
+  });
+  field.addEventListener("input", (e) => { if (e.isComposing) return; if (erasing || scrollY > SLACK) { field.value = typed; return; } attempt(field.value.replace(/\s/g, " ")); });
+  field.addEventListener("compositionend", () => attempt(field.value));
+  ["focus", "keyup", "click"].forEach((k) => field.addEventListener(k, () => field.setSelectionRange(99, 99)));
 
   /* ---------- Trace ---------- */
   // The tip is a sticky element that the browser holds at a fixed height on screen while the page
@@ -138,14 +206,14 @@
   let frame = 0, then = 0;
   function tick(now) {
     const dt = Math.min(0.05, (now - then) / 1000 || 0.016); then = now;
-    update();
+    update(); stepErase(dt);
     if (run !== goal && !calm.matches) { run = goal ? Math.min(1, run + dt / 1.5) : wide.matches ? 0 : Math.max(0, run - dt / 0.8); showTail(); }
     const want = lampGoal();
     if (lamp !== want && !calm.matches) {
       lamp = want > lamp ? want : Math.max(want, lamp - dt / 0.8);
       beacon.style.setProperty("--lit", lamp.toFixed(3));
     }
-    frame = (run !== goal || lamp !== want) && !calm.matches ? requestAnimationFrame(tick) : 0;
+    frame = erasing || ((run !== goal || lamp !== want) && !calm.matches) ? requestAnimationFrame(tick) : 0;
   }
   const wake = () => { if (!frame) { then = performance.now(); frame = requestAnimationFrame(tick); } };
   const measure = () => { measureName(); measureTail(); wake(); };
