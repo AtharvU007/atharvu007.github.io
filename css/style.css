@@ -192,7 +192,10 @@ a.project-title:hover .name { color: var(--mark); }
     column-gap: 56px;
     padding: 32px 0 72px;
   }
-  .project-side { align-self: start; position: sticky; top: 24px; }
+  /* The scene stays at the bottom of the row; only the name slides, in the space above it */
+  .project-side { display: flex; flex-direction: column; }
+  .project-track { flex: 1; }
+  .project-head { position: sticky; top: 24px; }
   /* Small simulation in the space under the title, lined up with the name (js/scenes.js) */
   .scene { display: block; margin: 36px 0 0 56px; }
   .scene canvas { display: block; width: 100%; height: clamp(260px, 44vh, 400px); cursor: crosshair; touch-action: pan-y; user-select: none; }
