@@ -345,11 +345,15 @@
 
   /* ---------- 3. Radar: drawn like the real device's screen, over Pittsburgh ---------- */
   function radar(c, S) {
-    // The device's own colors, dark and light: magenta is in view, blue is in range
-    const DARK = { scope: "#18242f", text: "#dfe6ea", quiet: "#8593a2", line: "#33424f", view: "#e0609c", range: "#6e9de8", on: "#121b24", near: 0.42, far: 0.05, ring: 0.5 };
-    const LIGHT = { scope: "#e3e9e8", text: "#1c2836", quiet: "#5b6876", line: "#d2dad9", view: "#b02e6c", range: "#2d5faf", on: "#ffffff", near: 0.38, far: 0.04, ring: 0.45 };
     const NM = 20, HALF = Math.PI / 6, HURRY = 6; // range, half the view's width, planes fly 6x real time
-    const rgba = (hex, a) => "rgba(" + [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",") + "," + a + ")";
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const rgba = (hex, a) => "rgba(" + rgb(hex).join(",") + "," + a + ")";
+    // The site's grays in place of the device's magenta and blue: bright is in view, dim is in
+    // range, and the accent marks only the plane you point at.
+    const tones = () => {
+      const a = rgb(ink.quiet), b = rgb(ink.slot);
+      return { scope: ink.slot, text: ink.text, quiet: ink.quiet, line: ink.line, view: ink.text, range: "rgb(" + a.map((v, i) => Math.round(v * 0.72 + b[i] * 0.28)).join(",") + ")", on: ink.page, mark: ink.mark };
+    };
     // Nautical miles east and south of the radar, near CMU
     const geo = (lat, lon) => [(lon + 79.9394) * 45.66, (40.4419 - lat) * 60];
 
@@ -416,7 +420,7 @@
       let y = 26;
       order().forEach(([name, group], g) => {
         if (!group.length) return;
-        const color = g ? k.range : k.view;
+        const color = g ? k.quiet : k.text;
         bold(name, x, y + 12, color, "left", 11.5); text(c, String(group.length), end, y + 12, k.quiet, "right", 11);
         y += 18;
         group.forEach((p) => { p.goal = y + step / 2; y += step; });
@@ -426,7 +430,7 @@
         if (p.show < 0.02 || p.row === null || p.row > S.h - 6) return;
         c.globalAlpha = p.show;
         const cy = p.row, by = cy + 4.7, alt = p.lo + (p.hi - p.lo) * p.t;
-        c.fillStyle = p.view ? k.view : k.range; c.beginPath(); c.roundRect(x, cy - 8, 22, 16, 5); c.fill();
+        c.fillStyle = p === locked ? k.mark : p.view ? k.view : k.range; c.beginPath(); c.roundRect(x, cy - 8, 22, 16, 5); c.fill();
         bold(String(p.n), x + 11, cy + 4, k.on, "center", 11);
         bold(p.call, cols.call, by, k.text, "left", 13);
         if (p.from) {
@@ -468,7 +472,7 @@
       resize() { planes.forEach((q) => { q.row = null; }); },
       step: move,
       draw() {
-        const k = document.documentElement.dataset.theme === "light" ? LIGHT : DARK;
+        const k = tones();
         const [cx, cy] = mid(), r = R(), s = r / NM, L = list(), xy = (p) => [cx + p[0] * s, cy + p[1] * s];
         c.lineCap = "butt"; c.lineJoin = "round";
         c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fillStyle = k.scope; c.fill(); c.clip();
@@ -480,16 +484,16 @@
         });
         c.stroke();
         const beam = c.createRadialGradient(cx, cy, 0, cx, cy, r);
-        beam.addColorStop(0, rgba(k.view, k.near)); beam.addColorStop(1, rgba(k.view, k.far));
+        beam.addColorStop(0, rgba(k.text, 0.24)); beam.addColorStop(1, rgba(k.text, 0.04));
         c.fillStyle = beam; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, r, aim - HALF, aim + HALF); c.closePath(); c.fill();
         c.restore();
 
         // range rings, broken where their labels sit
-        [[NM, NM + " nm", 2, 1, TAU / 4], [10, "10", 1, k.ring, TAU * 0.375], [5, "5", 1, k.ring, TAU * 0.375]].forEach(([nm, label, w, a, at]) => {
+        [[NM, NM + " nm", 1.5, 1, TAU / 4], [10, "10", 1, 0.45, TAU * 0.375], [5, "5", 1, 0.45, TAU * 0.375]].forEach(([nm, label, w, a, at]) => {
           c.font = '11px "Open Sans", Helvetica, Arial, sans-serif';
           const gap = Math.asin((c.measureText(label).width / 2 + 4) / (nm * s));
-          c.strokeStyle = rgba(k.range, a); c.lineWidth = w; c.beginPath(); c.arc(cx, cy, nm * s, at + gap, at - gap + TAU); c.stroke();
-          text(c, label, cx + Math.cos(at) * nm * s, cy + Math.sin(at) * nm * s + 4, k.range, "center", 11);
+          c.strokeStyle = rgba(k.quiet, a); c.lineWidth = w; c.beginPath(); c.arc(cx, cy, nm * s, at + gap, at - gap + TAU); c.stroke();
+          text(c, label, cx + Math.cos(at) * nm * s, cy + Math.sin(at) * nm * s + 4, k.quiet, "center", 11);
         });
         for (let i = 0; i < 72; i++) {
           if (Math.abs(i - 18) < 2) continue;
@@ -514,10 +518,10 @@
         planes.slice().sort((a, b) => (a === locked) - (b === locked)).forEach((p) => {
           if (!p.in) return;
           const [x, y] = xy([p.x, p.y]);
-          c.fillStyle = p.view ? k.view : k.range; badge(x, y, 9, p.h, 0); c.fill();
+          c.fillStyle = p === locked ? k.mark : p.view ? k.view : k.range; badge(x, y, 9, p.h, 0); c.fill();
           bold(String(p.n), x, y + 3.9, k.on, "center", 10.5);
           if (p === locked) {
-            c.strokeStyle = k.text; c.lineWidth = 1.5; badge(x, y, 9, p.h, 4.5); c.stroke();
+            c.strokeStyle = k.mark; c.lineWidth = 1.5; badge(x, y, 9, p.h, 4.5); c.stroke();
             if (!L) { // no room for the list: name the plane beside its badge
               const right = p.x > 0 ? x + 86 < S.w : x - 86 < 0, tx = x + (right ? 22 : -22);
               c.lineWidth = 3; c.strokeStyle = k.scope; c.font = '700 12px "Open Sans", Helvetica, Arial, sans-serif'; c.textAlign = right ? "left" : "right"; c.strokeText(p.call, tx, y + 4);
