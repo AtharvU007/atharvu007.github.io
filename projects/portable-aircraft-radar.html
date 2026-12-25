@@ -125,7 +125,7 @@
     <section class="log-row">
       <h2>Heading and tilt</h2>
       <div class="log-body">
-        <p>The radar is only useful if it knows where it is pointed. The IMU has no fusion on the chip, so the app reads the accelerometer, gyroscope and magnetometer 25 times a second and combines them itself.</p>
+        <p>The radar is only useful if it knows where it is pointed. The IMU provides raw data, so the app reads the accelerometer, gyroscope and magnetometer 25 times a second and fuses the values itself.</p>
         <p>The gyroscope follows quick turns. The accelerometer and magnetometer slowly pull the estimate back, so it doesn’t drift. The result is corrected from magnetic to true north for the current location, about 9° in Pittsburgh.</p>
       </div>
     </section>
