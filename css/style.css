@@ -307,11 +307,10 @@ a.project-title:hover .name { color: var(--mark); }
 .cursor.steady { animation: none; }
 .cursor.full { display: inline-block; animation: line-full 0.22s ease-out; }
 @keyframes line-full { 30% { transform: translateX(0.05em); } 65% { transform: translateX(-0.025em); } }
-.type-here {
-  position: absolute; right: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
-  font-size: 16px; opacity: 0; cursor: text;
+.type-here { display: none; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .type-here { display: block; position: absolute; right: 0; cursor: text; }
 }
-.name-moving .type-here, .name-docked .type-here { pointer-events: none; }
 
 /* Contact at night: the hall stands on the footer's line */
 .home .contact { display: grid; grid-template-columns: 1fr auto; gap: 0; position: relative; view-timeline: --contact; }

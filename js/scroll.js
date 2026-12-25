@@ -34,7 +34,8 @@
     });
     dockAt = Math.max(80, words[1].from.y + words[1].from.h - nav.offsetHeight - 10);
     const line = h1.getBoundingClientRect(), last = box(big[1], 0, big[1].length);
-    field.style.left = last.right - line.left + "px"; field.style.top = last.top - line.top + "px"; field.style.height = last.height + "px";
+    room.style.left = last.right - line.left + "px"; room.style.top = last.top - line.top + "px"; room.style.height = last.height + "px";
+    if (typed && !desk.matches) write("");
     while (typed && !fits()) write([...typed].slice(0, -1).join("")); // a narrower window
   }
   function moveName(y) {
@@ -58,37 +59,48 @@
 
   /* ---------- Type at the cursor ---------- */
   // While the cursor is blinking beside the name, anything you type appears there. Scroll away and
-  // it backspaces itself. Nothing is stored or sent.
+  // it backspaces itself. Nothing is stored or sent. Desktop only: it needs a real keyboard and room.
+  const desk = matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)");
   const MOST = 16, SLACK = 12; // characters; pixels of scroll that don't count as leaving
   const caret = fly.querySelector(".caret"), blink = $(".hero .cursor");
   const spot = document.createElement("span"); spot.className = "typed"; spot.setAttribute("aria-hidden", "true"); blink.before(spot);
   const spots = [spot, fly.querySelector(".typed")];
-  // An invisible field over the empty end of the line: it gives phones a keyboard when tapped
-  const field = document.createElement("input");
-  Object.entries({ type: "text", class: "type-here", tabindex: "-1", "aria-hidden": "true", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false" }).forEach(([k, v]) => field.setAttribute(k, v));
-  h1.append(field);
-  let typed = "", flown = 0, erasing = null, still = 0;
+  // The empty end of the line shows a text pointer, the only hint there is
+  const room = document.createElement("span"); room.className = "type-here"; h1.append(room);
+  let typed = "", flown = 0, erasing = null, still = 0, leaving = 0;
+
+  // Two phrases go somewhere. Capitals and spaces don't matter.
+  const DOORS = {
+    easteregg: "https://en.wikipedia.org/wiki/Easter_egg_(media)",
+    rickroll: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  };
+  const plain = (text) => text.toLowerCase().replace(/\s+/g, "");
 
   function write(text) {
-    typed = text; spots.forEach((el) => { el.textContent = text; });
-    if (field.value !== text) field.value = text;
+    typed = text; spots.forEach((el) => { el.textContent = text; el.style.fontSize = ""; });
+    clearTimeout(leaving); // any change, or scrolling away, calls it off
   }
   // The cursor itself still has to fit on the line
   const fits = () => blink.getBoundingClientRect().right <= h1.getBoundingClientRect().left + h1.clientWidth + 0.5 && blink.offsetTop <= spot.offsetTop + 2 && root.scrollWidth <= innerWidth;
   function attempt(text) {
-    const was = typed, wide = h1.clientWidth;
+    const was = typed, wide = h1.clientWidth, over = () => !fits() || h1.clientWidth > wide; // past the edge, or pushing it out
     if ([...text].length > MOST) text = [...text].slice(0, MOST).join("");
     write(text);
-    while (typed.length > was.length && (!fits() || h1.clientWidth > wide)) write([...typed].slice(0, -1).join(""));
+    // In a small window the phrases above shrink to fit; anything else stops at the edge
+    if (Object.keys(DOORS).some((door) => door.startsWith(plain(text))))
+      for (let k = 0.95; k >= 0.35 && over(); k -= 0.05) spots.forEach((el) => { el.style.fontSize = k + "em"; });
+    while (typed.length > was.length && over()) write([...typed].slice(0, -1).join(""));
     const full = typed === was;
     blink.classList.remove("full"); void blink.offsetWidth; // restart the nudge
     if (full) blink.classList.add("full");
+    const door = !full && DOORS[plain(typed)];
+    if (door) leaving = setTimeout(() => { location.href = door; }, 700); // a beat to see it land
     blink.classList.add("steady"); clearTimeout(still); still = setTimeout(() => blink.classList.remove("steady"), 450); // solid while typing
   }
   function erase() {
     if (erasing || !typed) return;
     if (calm.matches) { write(""); return; }
-    const from = [...typed]; field.blur();
+    const from = [...typed];
     erasing = { from, t: 0, time: Math.min(0.6, 0.2 + from.length * 0.03) };
     wake();
   }
@@ -102,9 +114,8 @@
     if (!typed) erasing = null;
   }
   addEventListener("keydown", (e) => {
-    if (scrollY > SLACK || erasing || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || (e.altKey && !e.getModifierState("AltGraph"))) return;
+    if (!desk.matches || scrollY > SLACK || erasing || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || (e.altKey && !e.getModifierState("AltGraph"))) return;
     const at = document.activeElement;
-    if (at === field) { if (e.key === "Escape") erase(); return; }
     if (at && at.matches("input, textarea, select, [contenteditable]")) return;
     if (e.key === "Backspace" && typed) { e.preventDefault(); attempt([...typed].slice(0, -1).join("")); blink.classList.remove("full"); }
     else if (e.key === "Escape" && typed) erase();
@@ -114,9 +125,7 @@
       e.preventDefault(); attempt(typed + e.key);
     }
   });
-  field.addEventListener("input", (e) => { if (e.isComposing) return; if (erasing || scrollY > SLACK) { field.value = typed; return; } attempt(field.value.replace(/\s/g, " ")); });
-  field.addEventListener("compositionend", () => attempt(field.value));
-  ["focus", "keyup", "click"].forEach((k) => field.addEventListener(k, () => field.setSelectionRange(99, 99)));
+  addEventListener("pageshow", (e) => { if (e.persisted) write(""); }); // a clean line on the way back
 
   /* ---------- Trace ---------- */
   // The tip is a sticky element that the browser holds at a fixed height on screen while the page
