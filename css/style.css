@@ -81,6 +81,31 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .hall .glow { mix-blend-mode: screen; }
 [data-theme="light"] .hall .light { opacity: 0; }
 
+/* The hall and the status dot are two lamps on one circuit: they drift between full and slightly
+   low, never off, and the dot follows the hall half a second later. */
+.hall .glow > *, .led::before, .led::after { animation: drift 13s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.hall .light:not(.glow) { animation: drift-lamp 13s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.led::before, .led::after { animation-delay: 0.5s; }
+/* Uneven steps, so it reads as a lamp and not a metronome */
+@keyframes drift {
+  0%, 100% { opacity: 1; }
+  14% { opacity: 0.74; }
+  25% { opacity: 0.87; }
+  43% { opacity: 0.58; }
+  58% { opacity: 0.93; }
+  70% { opacity: 0.78; }
+  85% { opacity: 0.97; }
+}
+@keyframes drift-lamp {
+  0%, 100% { fill-opacity: 1; }
+  14% { fill-opacity: 0.9; }
+  25% { fill-opacity: 0.95; }
+  43% { fill-opacity: 0.8; }
+  58% { fill-opacity: 0.98; }
+  70% { fill-opacity: 0.92; }
+  85% { fill-opacity: 0.99; }
+}
+
 .hero {
   display: flex; flex-wrap: wrap; gap: 40px;
   align-items: flex-end; justify-content: space-between;
@@ -99,7 +124,15 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 }
 .hero-side p { margin: 0; }
 .status { display: flex; align-items: baseline; gap: 12px; font-weight: 700; }
-.led { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--white); }
+/* The status dot has the hall's lamp colors and halo. Its amber base is always lit; the paler center
+   and the halo drift on top of it, so it warms a little as it dims. */
+.led { flex: none; position: relative; width: 9px; height: 9px; border-radius: 50%; background: #FFA800; }
+.led::before, .led::after { content: ""; position: absolute; border-radius: 50%; }
+.led::before { inset: 0; background: radial-gradient(closest-side, #FFF0A0, #FFD533); }
+.led::after {
+  inset: -13px; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgb(255 200 0 / 0.95), rgb(255 196 0 / 0.72) 18%, rgb(255 190 0 / 0.42) 36%, rgb(255 184 0 / 0.19) 55%, rgb(255 176 0 / 0.05) 77%, rgb(255 176 0 / 0));
+}
 
 /* ---------- Projects ---------- */
 .projects-section { padding: 80px var(--pad) 72px; }
@@ -296,4 +329,5 @@ a.project-title:hover .name { color: var(--mark); }
   html { scroll-behavior: auto; }
   .cursor { animation: none; }
   .name, .hall .light { transition: none; }
+  .hall .light:not(.glow), .hall .glow > *, .led::before, .led::after { animation: none; }
 }
