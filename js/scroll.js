@@ -1,0 +1,158 @@
+// Home page scroll effects: the name docks in the header, a trace feeds each project, titles gain
+// weight near the middle of the screen, and Hamerschlag Hall lights up at the end.
+// Scrolling itself is never slowed, snapped or held. Anything that has to track the page exactly
+// (the trace's tip, the hall rising) is done in CSS, so it can't lag behind the scroll.
+(function () {
+  const root = document.documentElement;
+  const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
+  const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 900px)");
+  const NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- Name to header ---------- */
+  const nav = $(".nav"), h1 = $(".hero h1"), brand = $(".brand a").firstChild;
+  const fly = document.createElement("div");
+  fly.className = "dock-name"; fly.setAttribute("aria-hidden", "true");
+  fly.innerHTML = "<span>Atharv</span><span>Uddi</span>";
+  document.body.append(fly);
+  const words = Array.from(fly.children, (el) => ({ el }));
+  let dockAt = 1;
+
+  function box(node, a, b) {
+    const r = document.createRange(); r.setStart(node, a); r.setEnd(node, b);
+    return r.getBoundingClientRect();
+  }
+  function measureName() {
+    const size = getComputedStyle(h1).fontSize, big = [h1.childNodes[0], h1.childNodes[2]];
+    const stuck = parseFloat(getComputedStyle(nav).top) - nav.getBoundingClientRect().top; // to where the header sticks
+    words.forEach((w, i) => {
+      w.el.style.fontSize = size; w.el.style.transform = "none";
+      const own = box(w.el.firstChild, 0, w.el.firstChild.length), from = box(big[i], 0, big[i].length), to = box(brand, i * 7, 6 + i * 5);
+      w.own = { x: own.left, y: own.top, h: own.height };
+      w.from = { x: from.left, y: from.top + scrollY, h: from.height };
+      w.to = { x: to.left, y: to.top + stuck, h: to.height };
+    });
+    dockAt = Math.max(80, words[1].from.y + words[1].from.h - nav.offsetHeight - 10);
+  }
+  function moveName(y) {
+    const t = calm.matches ? +(y >= dockAt) : clamp(y / dockAt), e = smooth(t), [A, B] = words;
+    root.classList.toggle("name-moving", t > 0 && t < 1);
+    root.classList.toggle("name-docked", t >= 1);
+    if (t <= 0 || t >= 1) return;
+    // The two words travel as one group. The second slides from under the first to beside it,
+    // clearing it sideways before it rises.
+    const size = mix(A.from.h, A.to.h, e), ax = mix(A.from.x, A.to.x, e), ay = mix(A.from.y, A.to.y, e);
+    const across = smooth(clamp(t / 0.55)), up = smooth(clamp((t - 0.38) / 0.62));
+    const dx = mix((B.from.x - A.from.x) / A.from.h, (B.to.x - A.to.x) / A.to.h, across), dy = mix((B.from.y - A.from.y) / A.from.h, (B.to.y - A.to.y) / A.to.h, up);
+    [[A, ax, ay], [B, ax + dx * size, ay + dy * size]].forEach(([w, x, top]) => {
+      const k = size / w.own.h;
+      w.el.style.transform = `translate(${x - w.own.x * k}px, ${top - w.own.y * k}px) scale(${k})`;
+    });
+  }
+
+  /* ---------- Trace ---------- */
+  // The tip is a sticky element that the browser holds at a fixed height on screen while the page
+  // slides under it; the lit line hangs from it. Script only draws the branches.
+  const trace = document.createElement("div");
+  trace.className = "trace"; trace.setAttribute("aria-hidden", "true");
+  trace.innerHTML = '<div class="trace-tip"></div><div class="trace-fill"></div>';
+  document.body.append(trace);
+  const tip = trace.firstChild;
+  const svg = (cls, inner) => {
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); s.innerHTML = inner;
+    return s;
+  };
+  const branches = $$(".scene").map((scene) => {
+    const d = "M0 0 14 14H61";
+    const el = svg("branch", `<path d="${d}"/><path class="live" d="${d}" pathLength="1"/><circle cx="66" cy="14" r="4"/>`);
+    scene.prepend(el);
+    return { el, live: el.children[1], long: 67, at: -1 };
+  });
+
+  /* ---------- Hall ---------- */
+  const foot = $(".contact"), ground = $(".contact-foot");
+  const beacon = document.createElement("div");
+  beacon.className = "beacon"; beacon.setAttribute("aria-hidden", "true");
+  const hall = $(".hall svg").cloneNode(true);
+  hall.querySelector("defs").remove(); // the gradients come from the one in the header
+  beacon.append(hall); foot.insertBefore(beacon, ground);
+
+  // Last stretch, from where the tip comes to rest to the foot of the hall. It runs on its own
+  // clock once the page ends, so it is one even movement however you scrolled there. Scrolling back
+  // up, the whole line stays lit until this stretch is off screen, so it can never come apart.
+  const tail = svg("tail", '<path/><path class="live"/><circle r="4"/>');
+  foot.append(tail);
+  const [tailBase, tailLive, tailTip] = tail.children;
+  const LEAD = 40; // it takes over this far above the point where the tip would stop
+  let length = 0, run = 0, goal = 0, lamp = 0;
+  function measureTail() {
+    const f = foot.getBoundingClientRect(), g = Math.round(ground.getBoundingClientRect().top - f.top) + 1;
+    const start = Math.round(trace.getBoundingClientRect().bottom - f.top), end = Math.round(hall.getBoundingClientRect().left - f.left);
+    const d = `M22 ${start - LEAD}V${g - 26}L48 ${g}H${end}`;
+    tailBase.setAttribute("d", d); tailLive.setAttribute("d", d);
+    length = tailLive.getTotalLength(); tailLive.style.strokeDasharray = `${length} ${length + 10}`;
+    showTail();
+  }
+  function showTail() {
+    const p = run < 0.5 ? 2 * run * run : 1 - Math.pow(-2 * run + 2, 2) / 2;
+    if (length) {
+      tailLive.style.strokeDashoffset = length * (1 - p);
+      const at = tailLive.getPointAtLength(length * p);
+      tailTip.setAttribute("transform", `translate(${at.x.toFixed(2)} ${at.y.toFixed(2)})`);
+    }
+    root.classList.toggle("tail-on", run > 0);
+  }
+  // The lamps follow the current up, and settle back slowly
+  const lampGoal = () => (wide.matches ? smooth(clamp((run - 0.62) / 0.38)) : smooth(run));
+
+  /* ---------- Each scroll ---------- */
+  const names = $$(".project .name"), native = CSS.supports("animation-timeline: view()");
+  function update() {
+    const y = Math.max(0, scrollY), vh = innerHeight, left = root.scrollHeight - vh - y;
+    moveName(y);
+    if (wide.matches) {
+      const line = tip.getBoundingClientRect().top;
+      // Past the fork, a branch grows as far as the tip has moved on, and shrinks back the same way,
+      // starting 30px late: on a fast flick back up, it is gone before the tip gets there
+      branches.forEach((b) => {
+        const p = calm.matches ? 1 : clamp((line - 30 - b.el.getBoundingClientRect().top) / b.long);
+        if (p === b.at) return;
+        b.at = p; b.live.style.strokeDashoffset = 1.01 * (1 - p); b.el.classList.toggle("fed", p === 1);
+      });
+      names.forEach((n) => {
+        const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+        const near = calm.matches ? 1 : smooth(clamp(1.25 - Math.abs(r.top + r.height / 2 - vh * 0.36) / (vh * 0.42)));
+        const w = 400 + Math.round(near * 60) * 5; // steps of 5 are too fine to see
+        if (n._w !== w) { n._w = w; n.style.setProperty("--w", w); n.style.setProperty("--near", Math.round(near * 100) + "%"); }
+      });
+      const rest = trace.getBoundingClientRect().bottom;
+      if (rest - line <= LEAD && !goal) {
+        goal = 1;
+        if (!run && length) run = Math.sqrt((LEAD - Math.max(0, rest - line)) / length / 2); // from where the tip is now
+      } else if (rest > vh + LEAD + 12) goal = 0;
+    } else goal = left < 120 ? 1 : left > 260 ? 0 : goal;
+    if (!native) beacon.style.setProperty("--rise", calm.matches ? 1 : clamp(1 - left / (foot.offsetHeight * 0.95)));
+    if (calm.matches && !lamp) { goal = run = lamp = 1; showTail(); beacon.style.setProperty("--lit", 1); }
+  }
+  let frame = 0, then = 0;
+  function tick(now) {
+    const dt = Math.min(0.05, (now - then) / 1000 || 0.016); then = now;
+    update();
+    if (run !== goal && !calm.matches) { run = goal ? Math.min(1, run + dt / 1.5) : wide.matches ? 0 : Math.max(0, run - dt / 0.8); showTail(); }
+    const want = lampGoal();
+    if (lamp !== want && !calm.matches) {
+      lamp = want > lamp ? want : Math.max(want, lamp - dt / 0.8);
+      beacon.style.setProperty("--lit", lamp.toFixed(3));
+    }
+    frame = (run !== goal || lamp !== want) && !calm.matches ? requestAnimationFrame(tick) : 0;
+  }
+  const wake = () => { if (!frame) { then = performance.now(); frame = requestAnimationFrame(tick); } };
+  const measure = () => { measureName(); measureTail(); wake(); };
+  addEventListener("scroll", wake, { passive: true });
+  // Only a change of width or font moves anything measured here
+  let width = 0;
+  new ResizeObserver(() => { const w = root.clientWidth; if (w !== width) { width = w; names.forEach((n) => { n._w = 0; }); measure(); } }).observe(root);
+  document.fonts.ready.then(measure);
+  document.fonts.addEventListener("loadingdone", measure);
+})();

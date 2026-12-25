@@ -65,7 +65,8 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   padding: 20px var(--pad) 12px;
   font-size: 16px;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand a { font: 600 23px/1.3 var(--serif); letter-spacing: 0.02em; }
 .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 32px; }
 
 /* Hamerschlag Hall: the theme switch. The hall is one color; in dark mode warm
@@ -282,12 +283,91 @@ a.project-title:hover .name { color: var(--mark); }
 .contact-foot div { display: flex; gap: 32px; }
 .contact-foot span { color: var(--steel); }
 
+/* ---------- Home page scroll effects (js/scroll.js) ---------- */
+.home body { position: relative; }
+
+/* The big name docks in the header, which then stays at the top. Until it lands, the header's own
+   copy of the name is see-through (but still a link). */
+.home .nav { position: sticky; top: -12px; z-index: 20; }
+.home .hero { position: relative; z-index: 1; }
+.home .brand a, .home .hero h1, .dock-name { font-variation-settings: "opsz" 60; }
+.home .projects-section { scroll-margin-top: 40px; }
+@media (scripting: enabled) { .home:not(.name-docked) .brand a { color: transparent; } }
+.name-moving .hero h1, .name-docked .hero h1 { color: transparent; }
+.hero .cursor { color: var(--white); transition: opacity 0.15s; }
+.name-moving .hero .cursor, .name-docked .hero .cursor { animation: none; opacity: 0; }
+.dock-name { position: fixed; inset: 0; z-index: 21; overflow: hidden; visibility: hidden; pointer-events: none; color: var(--white); }
+.name-moving .dock-name { visibility: visible; }
+.dock-name span { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-family: var(--serif); font-weight: 600; letter-spacing: 0.02em; line-height: 1; }
+
+/* Contact at night: the hall stands on the footer's line */
+.home .contact { display: grid; grid-template-columns: 1fr auto; gap: 0; position: relative; view-timeline: --contact; }
+.home .contact .email { align-self: end; margin-bottom: 48px; }
+.home .contact-foot { grid-column: 1 / -1; border-top: 2px solid #333336; padding-top: 24px; }
+.beacon { width: 420px; height: 350px; margin: 0 -40px 0 -100px; position: relative; overflow: hidden; overflow: clip; pointer-events: none; }
+.beacon svg {
+  position: absolute; left: 50%; bottom: -10px; width: 248px; height: 300px; margin-left: -124px;
+  overflow: visible; fill: #3A3A3E; transform: translateY(calc((1 - var(--rise, 1)) * 62%));
+}
+/* Dim before it is reached, but always on */
+.beacon .light { opacity: calc(0.22 + 0.78 * var(--lit, 1)); }
+.beacon .glow { mix-blend-mode: screen; }
+.beacon .glow > * { animation: drift 13s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+@keyframes hall-rise { from { transform: translateY(62%); } to { transform: none; } }
+@supports (animation-timeline: view()) {
+  .beacon svg { animation: hall-rise cubic-bezier(0.2, 0.5, 0.4, 1) both; animation-timeline: --contact; animation-range: entry 0% entry 96%; }
+}
+
+.trace, .branch, .tail { display: none; }
+
+@media (min-width: 900px) {
+  /* Room for the header above the sliding titles */
+  .home .project-head { top: 92px; }
+
+  /* Titles gain weight and brighten near the middle of the screen */
+  .home .project .name { font-weight: var(--w, 400); color: color-mix(in srgb, var(--text) var(--near, 0%), var(--quiet)); transition: none; }
+
+  /* One trace runs down the margin, its center 22px in. Unlit copper first, in two parts because
+     the page and the footer have different backgrounds. */
+  .home .projects-section { position: relative; }
+  .home .projects-section::before, .home .contact::before { content: ""; position: absolute; left: 21px; top: 0; width: 2px; background: var(--line); }
+  .home .projects-section::before { bottom: 0; }
+  .home .contact::before { bottom: 290px; background: #333336; }
+
+  /* The tip stays put on screen while the page moves, held there by the browser. It comes to rest
+     300px above the end of the page, which is exactly where the page stops. */
+  .trace { display: block; position: absolute; left: 22px; top: 0; bottom: 300px; width: 0; z-index: 0; pointer-events: none; }
+  .trace-tip { position: sticky; top: max(66vh, calc(100vh - 300px)); height: 0; will-change: transform; }
+  .trace-tip::before { content: ""; position: absolute; left: -1px; bottom: 0; width: 2px; height: 110vh; background: var(--mark); }
+  .trace-tip::after { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--mark); }
+  .trace-fill { position: absolute; left: -1px; top: 0; bottom: 37px; width: 2px; background: var(--mark); opacity: 0; }
+  .trace-fill, .trace-tip::after { transition: opacity 0.45s ease; }
+  .tail-on .trace-fill { opacity: 1; transition: none; }
+  .tail-on .trace-tip::after { opacity: 0; transition: none; }
+
+  /* A branch to each simulation, level with its middle */
+  .scene { position: relative; }
+  .branch { display: block; position: absolute; left: -82px; top: calc(clamp(260px, 44vh, 400px) / 2 - 14px); width: 72px; height: 20px; overflow: visible; pointer-events: none; }
+  .branch path, .tail path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; }
+  .branch .live, .tail .live { stroke: var(--mark); }
+  .branch .live { stroke-dasharray: 1 1.2; stroke-dashoffset: 1.01; }
+  .branch circle { fill: var(--page); stroke: var(--line); stroke-width: 2; transition: fill 0.2s, stroke 0.2s; }
+  .branch.fed circle { fill: var(--mark); stroke: var(--mark); }
+
+  .tail { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tail path:first-child { stroke: #333336; }
+  .tail circle { fill: var(--mark); visibility: hidden; }
+  .tail .live { visibility: hidden; }
+  .tail-on .tail circle, .tail-on .tail .live { visibility: visible; }
+}
+
 /* ---------- Phone ---------- */
 @media (max-width: 899px) {
   :root { --pad: 20px; }
   .nav { padding-top: 16px; padding-bottom: 8px; font-size: 15px; }
   .nav ul { gap: 16px; }
   .brand { gap: 6px; }
+  .brand a { font-size: 16px; }
   .hall { width: 40px; margin-left: -1px; }
   .hall svg { width: 38px; height: 46px; }
   .nav a, .contact-foot a { padding: 10px 0; }
@@ -319,6 +399,11 @@ a.project-title:hover .name { color: var(--mark); }
   .bug dl div { flex-direction: column; gap: 2px; }
   .bug dt { flex-basis: auto; }
   .contact { padding-top: 48px; padding-bottom: 28px; gap: 28px; }
+  .home .nav { top: -10px; }
+  .home .contact { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .home .contact .email { margin-bottom: 0; }
+  .beacon { width: 100%; height: 260px; margin: 0; }
+  .beacon svg { width: 174px; height: 210px; margin-left: -87px; bottom: -7px; }
 }
 
 /* Small phones: keep the nav on one line */
@@ -326,11 +411,13 @@ a.project-title:hover .name { color: var(--mark); }
   .nav { column-gap: 8px; font-size: 14px; }
   .nav ul { gap: 12px; }
   .brand { gap: 2px; }
+  .brand a { font-size: 14px; letter-spacing: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cursor { animation: none; }
   .name, .hall .light { transition: none; }
-  .hall .light:not(.glow), .hall .glow > *, .led::before, .led::after { animation: none; }
+  .hall .light:not(.glow), .hall .glow > *, .led::before, .led::after, .beacon svg, .beacon .glow > * { animation: none; }
+  .branch circle { transition: none; }
 }
