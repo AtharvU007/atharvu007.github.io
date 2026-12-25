@@ -171,6 +171,10 @@ a.project-title:hover .name { color: var(--mark); }
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px;
     margin: 16px 0 0; font-size: 14px; color: var(--quiet); font-variant-numeric: tabular-nums;
   }
+}
+/* Too narrow for both captions on one line: always stack them, so the page doesn't shift as they change */
+@media (min-width: 900px) and (max-width: 1299px) {
+  .scene p { flex-direction: column; }
   .project-title { padding: 0; }
   /* Short enough that photo, text and link fit on a laptop screen together */
   .panel .slot { aspect-ratio: 3 / 2; max-height: 44vh; }
