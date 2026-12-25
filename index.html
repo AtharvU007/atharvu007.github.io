@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/theme.js"></script>
   <script src="js/main.js" defer></script>
+  <script src="js/scenes.js" defer></script>
 </head>
 <body>
   <nav class="nav" aria-label="Main">
@@ -87,12 +88,18 @@
 
       <ol class="projects">
         <li class="project is-active">
-          <h3 class="project-head">
-            <span class="project-title">
-              <span class="ref">1</span>
-              <span class="name display">Autonomous Search<br>&amp; Rescue UAV</span>
-            </span>
-          </h3>
+          <div class="project-side">
+            <h3 class="project-head">
+              <span class="project-title">
+                <span class="ref">1</span>
+                <span class="name display">Autonomous Search<br>&amp; Rescue UAV</span>
+              </span>
+            </h3>
+            <div class="scene" aria-hidden="true">
+              <canvas data-scene="uav"></canvas>
+              <p><span>Click the map to move the missing person</span><span class="scene-note"></span></p>
+            </div>
+          </div>
           <div class="panel">
             <div class="slot">Photo: the aircraft in flight or on the ground</div>
             <p class="blurb">An autonomous UAV designed to rapidly search large areas and identify missing persons using onboard computer vision.</p>
@@ -106,12 +113,18 @@
         </li>
 
         <li class="project">
-          <h3 class="project-head">
-            <span class="project-title">
-              <span class="ref">2</span>
-              <span class="name display">Battery<br>Management System</span>
-            </span>
-          </h3>
+          <div class="project-side">
+            <h3 class="project-head">
+              <span class="project-title">
+                <span class="ref">2</span>
+                <span class="name display">Battery<br>Management System</span>
+              </span>
+            </h3>
+            <div class="scene" aria-hidden="true">
+              <canvas data-scene="bms"></canvas>
+              <p><span>Press and hold to run the thruster</span><span class="scene-note"></span></p>
+            </div>
+          </div>
           <div class="panel">
             <div class="slot">Image: schematic or board render</div>
             <p class="blurb">A modular BMS for CMU’s autonomous underwater vehicle team, designed to live with the battery, provide cell voltage readings and low voltage cutoff.</p>
@@ -125,12 +138,18 @@
         </li>
 
         <li class="project">
-          <h3 class="project-head">
-            <a class="project-title" href="projects/portable-aircraft-radar.html">
-              <span class="ref">3</span>
-              <span class="name display">Portable<br>Aircraft Radar</span>
-            </a>
-          </h3>
+          <div class="project-side">
+            <h3 class="project-head">
+              <a class="project-title" href="projects/portable-aircraft-radar.html">
+                <span class="ref">3</span>
+                <span class="name display">Portable<br>Aircraft Radar</span>
+              </a>
+            </h3>
+            <div class="scene" aria-hidden="true">
+              <canvas data-scene="radar"></canvas>
+              <p><span>Move your cursor to aim the radar</span><span class="scene-note"></span></p>
+            </div>
+          </div>
           <div class="panel">
             <div class="slot">Photo: the radar held up to the sky</div>
             <p class="blurb">A handheld ADS-B receiver. Point it at the sky and it shows the aircraft in that direction.</p>
@@ -144,12 +163,18 @@
         </li>
 
         <li class="project">
-          <h3 class="project-head">
-            <span class="project-title">
-              <span class="ref">4</span>
-              <span class="name display">Wireless<br>Remote Controller</span>
-            </span>
-          </h3>
+          <div class="project-side">
+            <h3 class="project-head">
+              <span class="project-title">
+                <span class="ref">4</span>
+                <span class="name display">Wireless<br>Remote Controller</span>
+              </span>
+            </h3>
+            <div class="scene" aria-hidden="true">
+              <canvas data-scene="remote"></canvas>
+              <p><span>Drag the stick to drive</span><span class="scene-note"></span></p>
+            </div>
+          </div>
           <div class="panel">
             <div class="slot">Photo: transmitter and receiver boards</div>
             <p class="blurb">A LiPo-powered handheld transmitter and receiver with custom firmware on both ends.</p>
