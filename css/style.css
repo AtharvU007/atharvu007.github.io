@@ -138,6 +138,9 @@ a.project-title:hover .name { color: var(--mark); }
 .specs div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
 .specs dt { font-size: 14px; line-height: 1.45; color: var(--quiet); }
 .specs dd { margin: 0; font-family: var(--serif); font-size: 28px; line-height: 1; font-weight: 600; }
+/* Home page: the big spec values shrink with the panel so each stays on one line */
+.panel { container-type: inline-size; }
+.panel .specs dd { font-size: clamp(15px, 5.4cqi, 28px); white-space: nowrap; }
 .panel-link {
   align-self: flex-start; padding: 11px 20px;
   background: var(--red); color: var(--white); font-size: 16px; font-weight: 700;
