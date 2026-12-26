@@ -275,7 +275,10 @@ a.project-title:hover .name { color: var(--mark); }
   padding: 72px var(--pad) 40px;
   background: var(--black); color: var(--white);
 }
-.email { align-self: flex-start; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.15; }
+/* Emails and LinkedIn: small label over each link */
+.reach { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; justify-items: start; }
+.reach span { display: block; margin-bottom: 6px; font-size: 14px; color: var(--steel); }
+.reach a { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; }
 .contact-foot {
   display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: center;
   font-size: 16px;
@@ -314,7 +317,7 @@ a.project-title:hover .name { color: var(--mark); }
 
 /* Contact at night: the hall stands on the footer's line */
 .home .contact { display: grid; grid-template-columns: 1fr auto; gap: 0; position: relative; view-timeline: --contact; }
-.home .contact .email { align-self: end; margin-bottom: 48px; }
+.home .contact .reach { align-self: end; margin-bottom: 48px; }
 .home .contact-foot { grid-column: 1 / -1; border-top: 2px solid #333336; padding-top: 24px; }
 .beacon { width: 420px; height: 350px; margin: 0 -40px 0 -100px; position: relative; overflow: hidden; overflow: clip; pointer-events: none; }
 .beacon svg {
@@ -413,7 +416,7 @@ a.project-title:hover .name { color: var(--mark); }
   .contact { padding-top: 48px; padding-bottom: 28px; gap: 28px; }
   .home .nav { top: -10px; }
   .home .contact { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .home .contact .email { margin-bottom: 0; }
+  .home .contact .reach { margin-bottom: 0; }
   .beacon { width: 100%; height: 260px; margin: 0; }
   .beacon svg { width: 174px; height: 210px; margin-left: -87px; bottom: -7px; }
 }
