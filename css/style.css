@@ -301,6 +301,7 @@ a.project-title:hover .name { color: var(--mark); }
 .slot.wide { aspect-ratio: 21 / 9; position: relative; margin-top: -144px; }
 .slot.plot { aspect-ratio: 5 / 2; }
 .shot { display: block; width: 100%; height: auto; }
+.video { aspect-ratio: 5 / 3; border: 0; background: var(--slot); }
 .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .slots .slot { aspect-ratio: 5 / 3; }
 
