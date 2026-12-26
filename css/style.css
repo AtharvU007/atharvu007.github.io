@@ -67,7 +67,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 }
 .brand { display: flex; align-items: center; gap: 8px; }
 .brand a { font: 600 23px/1.3 var(--serif); letter-spacing: 0.02em; font-variation-settings: "opsz" 60; white-space: nowrap; }
-.nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 32px; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 32px; }
 
 /* Hamerschlag Hall: the theme switch. The hall is one color; in dark mode warm
    light shines out of the tower's arches. */
@@ -105,6 +105,64 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   58% { fill-opacity: 0.98; }
   70% { fill-opacity: 0.92; }
   85% { fill-opacity: 0.99; }
+}
+
+/* ---------- Projects menu (js/menu.js) ---------- */
+/* The panel hangs from the header, in the page's own colors, with the home page's trace inside it */
+.nav { position: relative; z-index: 20; }
+.menu button {
+  display: flex; align-items: center; gap: 8px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.menu button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+.menu button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.menu button svg { width: 10px; height: 6px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.menu.is-open button svg { transform: rotate(180deg); }
+
+.menu-panel {
+  position: absolute; top: 100%; right: var(--pad); width: 408px;
+  padding: 28px 0 16px;
+  background: var(--page); color: var(--text);
+  border: 1px solid var(--line); border-top: 0;
+  box-shadow: 0 20px 40px rgb(0 0 0 / 0.28);
+  /* Unrolls from the header's edge. The negative insets leave room for the shadow. */
+  visibility: hidden; clip-path: inset(0 -60px 100% -60px);
+  transition: clip-path 0.22s cubic-bezier(0.5, 0, 0.8, 0.5), visibility 0s 0.22s;
+}
+.menu.is-open .menu-panel {
+  visibility: visible; clip-path: inset(0 -60px -80px -60px);
+  transition: clip-path 0.42s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
+}
+.nav .menu-list { display: block; }
+.nav .menu-list a {
+  display: block; padding: 11px 20px 11px 66px;
+  font: 400 20px/1.25 var(--serif); letter-spacing: -0.01em;
+  transition: color 0.2s ease, font-weight 0.2s ease;
+}
+.menu-list a:hover { text-decoration: none; }
+.menu-list a:focus-visible { outline-offset: -4px; }
+/* Same as the titles on the home page: the one you are on gains weight, the rest go quiet */
+.nav .menu-list .is-on { font-weight: 700; }
+.nav .menu-list .is-off { color: var(--quiet); }
+
+.menu-trace { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.menu-trace path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; }
+.menu-trace .live { stroke: var(--mark); }
+.menu-trace g .live { stroke-dasharray: 1 1.2; stroke-dashoffset: 1.01; transition: stroke-dashoffset 0.12s linear; }
+.menu-trace circle { fill: var(--page); stroke: var(--line); stroke-width: 2; transition: fill 0.15s, stroke 0.15s; }
+.menu-trace .fed .live { stroke-dashoffset: 0; }
+.menu-trace .fed circle { fill: var(--mark); stroke: var(--mark); }
+.is-open .trunk { transition: stroke-dashoffset 0.5s linear 0.08s; }
+/* On the way in, each branch and name waits for the current to get there */
+.is-open:not(.is-settled) .menu-trace .fed .live { transition-delay: calc(0.08s + 0.5s * var(--reach)); }
+.is-open:not(.is-settled) .menu-trace .fed circle { transition-delay: calc(0.2s + 0.5s * var(--reach)); }
+.is-open.is-settled .trunk { transition: stroke-dashoffset 0.28s cubic-bezier(0.3, 0.6, 0.2, 1); }
+.is-settled .menu-trace .fed .live { transition-delay: 0.1s; }
+.is-settled .menu-trace .fed circle { transition-delay: 0.2s; }
+
+/* Without scripts, focusing the button is enough to open it */
+@media (scripting: none) {
+  .menu:focus-within .menu-panel { visibility: visible; clip-path: none; }
 }
 
 .hero {
@@ -385,7 +443,11 @@ a.project-title:hover .name { color: var(--mark); }
   .brand a { font-size: 15.5px; }
   .hall { width: 40px; margin-left: -1px; }
   .hall svg { width: 38px; height: 46px; }
-  .nav a, .contact-foot a { padding: 10px 0; }
+  .nav a, .menu button, .contact-foot a { padding: 10px 0; }
+  .menu button { gap: 5px; }
+  .menu-panel { left: 0; right: 0; width: auto; border-inline: 0; }
+  .nav .menu-list a { padding: 13px 16px 13px 62px; font-size: 19px; }
+  .menu-open .dock-name { z-index: 19; } /* the travelling name passes behind the open menu */
   .hero { padding-top: 56px; padding-bottom: 48px; gap: 32px; }
   .hero h1, .hero-side { flex-basis: 100%; }
   .projects-section { padding-top: 48px; padding-bottom: 16px; }
@@ -422,23 +484,31 @@ a.project-title:hover .name { color: var(--mark); }
 }
 
 /* Small phones: keep the nav on one line */
-@media (max-width: 387px) {
+@media (max-width: 409px) {
   .nav { column-gap: 8px; font-size: 14px; }
   .nav ul { gap: 12px; }
   .brand { gap: 2px; }
   .brand a { font-size: 14px; letter-spacing: 0; }
 }
-@media (max-width: 345px) {
+@media (max-width: 365px) {
   :root { --pad: 14px; }
   .nav { column-gap: 4px; font-size: 13px; }
   .nav ul { gap: 9px; }
   .brand a { font-size: 13px; }
+}
+@media (max-width: 335px) {
+  .nav ul { gap: 7px; }
+  .menu button { gap: 3px; }
+  .menu button svg { width: 8px; }
+  .hall { width: 34px; }
+  .hall svg { width: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cursor, .cursor.full { animation: none; }
   .name, .hall .light { transition: none; }
+  .nav .menu * { transition: none !important; }
   .hall .light:not(.glow), .hall .glow > *, .led::before, .led::after, .beacon svg, .beacon .glow > * { animation: none; }
   .branch circle { transition: none; }
 }
