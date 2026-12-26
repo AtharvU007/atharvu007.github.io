@@ -375,7 +375,7 @@ a.project-title:hover .name { color: var(--mark); }
 
 /* Contact at night: the hall stands on the footer's line. The hall sets the height of the box, and the
    contacts are as large as fits beside it. */
-.home .contact { padding-top: 0; display: grid; grid-template-columns: 1fr auto; gap: 0; position: relative; view-timeline: --contact; }
+.home .contact { padding-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; position: relative; view-timeline: --contact; }
 .home .contact .reach { flex-direction: column; flex-wrap: nowrap; align-self: center; gap: 22px; }
 .home .reach a { font-size: min(38px, 3.9vw); white-space: nowrap; }
 .home .reach wbr { display: none; }
