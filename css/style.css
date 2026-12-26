@@ -301,7 +301,17 @@ a.project-title:hover .name { color: var(--mark); }
 .slot.wide { aspect-ratio: 21 / 9; position: relative; margin-top: -144px; }
 .slot.plot { aspect-ratio: 5 / 2; }
 .shot { display: block; width: 100%; height: auto; }
-.video { aspect-ratio: 5 / 3; border: 0; background: var(--slot); }
+/* Drive's player is never shorter than 300px, so in a smaller slot it is laid out larger and scaled down to fit */
+.video { container-type: inline-size; aspect-ratio: 5 / 3; overflow: hidden; background: #000; }
+.video iframe {
+  --fit: 1;
+  display: block; border: 0;
+  width: calc(100% * var(--fit)); height: calc(100% * var(--fit));
+  transform: scale(calc(1 / var(--fit))); transform-origin: 0 0;
+}
+@container (max-width: 520px) { .video iframe { --fit: 1.3; } }
+@container (max-width: 395px) { .video iframe { --fit: 1.7; } }
+@container (max-width: 305px) { .video iframe { --fit: 2.2; } }
 .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .slots .slot { aspect-ratio: 5 / 3; }
 
