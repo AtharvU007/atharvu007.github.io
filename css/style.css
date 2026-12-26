@@ -120,7 +120,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .menu.is-open button svg { transform: rotate(180deg); }
 
 .menu-panel {
-  position: absolute; top: 100%; right: var(--pad); width: 408px;
+  position: absolute; z-index: 1; top: 100%; right: var(--pad); width: 408px;
   padding: 28px 0 16px;
   background: var(--page); color: var(--text);
   border: 1px solid var(--line); border-top: 0;
@@ -365,6 +365,20 @@ a.project-title:hover .name { color: var(--mark); }
 .typed { white-space: pre; font-style: normal; font-weight: 400; }
 .typed:not(:empty) { margin-left: 0.22em; }
 .dock-name .caret { font-style: normal; font-weight: 400; }
+.dock-name .caret b { font-weight: inherit; }
+
+/* Touch screens: the same flight as a CSS animation, tied to the scroll position so it can't lag
+   behind the page. js/scroll.js measures the path and writes the name-a and name-b keyframes. */
+.name-tied .hero h1 { color: transparent; }
+.home.name-tied .brand a { color: inherit; animation: name-land linear both; animation-timeline: scroll(root); animation-range: 0px var(--dock); }
+.name-tied .dock-name { position: absolute; inset: 0 auto auto 0; z-index: 0; width: 100%; height: 0; overflow: visible; visibility: visible; }
+.name-tied .dock-name span { will-change: transform; white-space: nowrap; animation: name-a linear both, name-gone linear both; animation-timeline: scroll(root), scroll(root); animation-range: 0px var(--dock), 0px var(--dock); }
+.name-tied .dock-name span:nth-child(2) { animation-name: name-b, name-gone; }
+.name-tied .dock-name .caret { display: inline-block; animation: caret-fade linear both; animation-timeline: scroll(root); animation-range: 0px var(--dock); }
+.name-tied .dock-name .caret b { animation: blink 1.1s steps(1) infinite; }
+@keyframes name-land { 0%, 99.9% { opacity: 0.001; } 100% { opacity: 1; } }
+@keyframes name-gone { 0%, 99.9% { opacity: 1; } 100% { opacity: 0.001; } }
+@keyframes caret-fade { 0%, 4% { opacity: 1; } 26%, 100% { opacity: 0.001; } }
 .cursor.steady { animation: none; }
 .cursor.full { display: inline-block; animation: line-full 0.22s ease-out; }
 @keyframes line-full { 30% { transform: translateX(0.05em); } 65% { transform: translateX(-0.025em); } }
@@ -451,6 +465,10 @@ a.project-title:hover .name { color: var(--mark); }
   .menu-panel { left: 0; right: 0; width: auto; border-inline: 0; }
   .nav .menu-list a { padding: 13px 16px 13px 62px; font-size: 19px; }
   .menu-open .dock-name { z-index: 19; } /* the travelling name passes behind the open menu */
+  .name-tied.menu-open .dock-name { z-index: 0; }
+  /* The lamps' blurred light is redrawn on every change. About eight small changes a second look the
+     same this slowly, and leave the phone free to scroll. */
+  .hall .glow > *, .hall .light:not(.glow), .led::before, .led::after, .beacon .glow > * { animation-timing-function: steps(16); }
   .hero { padding-top: 56px; padding-bottom: 48px; gap: 32px; }
   .hero h1, .hero-side { flex-basis: 100%; }
   .projects-section { padding-top: 48px; padding-bottom: 16px; }

@@ -13,7 +13,7 @@
   const nav = $(".nav"), h1 = $(".hero h1"), brand = $(".brand a").firstChild;
   const fly = document.createElement("div");
   fly.className = "dock-name"; fly.setAttribute("aria-hidden", "true");
-  fly.innerHTML = '<span>Atharv</span><span>Uddi<i class="typed"></i><i class="caret">_</i></span>';
+  fly.innerHTML = '<span>Atharv</span><span>Uddi<i class="typed"></i><i class="caret"><b>_</b></i></span>';
   document.body.append(fly);
   const words = Array.from(fly.children, (el) => ({ el }));
   let dockAt = 1;
@@ -22,7 +22,34 @@
     const r = document.createRange(); r.setStart(node, a); r.setEnd(node, b);
     return r.getBoundingClientRect();
   }
+  // Touch screens scroll the page without waiting for scripts, so a name moved by script stutters.
+  // There, the same path is written out as a CSS animation tied to the scroll position, which the
+  // browser plays in step with the page. The name then lives in the header, so the two can't drift.
+  const path = document.createElement("style"); document.head.append(path);
+  const canTie = CSS.supports("animation-timeline: scroll()");
+  let tied = false;
+  function untie() {
+    tied = false; root.classList.remove("name-tied"); path.textContent = "";
+    if (fly.parentNode !== document.body) document.body.append(fly);
+  }
+  function tie() {
+    const at = nav.getBoundingClientRect(), stick = -parseFloat(getComputedStyle(nav).top) || 0;
+    nav.append(fly); root.classList.add("name-tied"); // from here the words are placed from the header's corner
+    words.forEach((w) => { w.own = { x: 0, y: 0, h: 0 }; const r = box(w.el.firstChild, 0, w.el.firstChild.length); w.own = { x: r.left - at.left, y: r.top - at.top, h: r.height }; });
+    const steps = [stick / dockAt]; for (let i = 0; i <= 40; i++) steps.push(i / 40);
+    steps.sort((a, b) => a - b);
+    const frames = [[], []];
+    steps.forEach((t) => {
+      const slid = Math.min(t * dockAt, stick); // the header itself moves up this much before it sticks
+      place(t).forEach(([x, y, k], i) => frames[i].push(`${(t * 100).toFixed(3)}%{transform:translate(${x.toFixed(2)}px,${(y + slid).toFixed(2)}px) scale(${k.toFixed(5)})}`));
+    });
+    // At the end the flying name gives way to the header's own, sharper copy in the same spot
+    path.textContent = `@keyframes name-a{${frames[0].join("")}}@keyframes name-b{${frames[1].join("")}}
+      .name-tied{--dock:${dockAt.toFixed(2)}px}`;
+    tied = true;
+  }
   function measureName() {
+    untie();
     const size = getComputedStyle(h1).fontSize, big = [h1.childNodes[0], h1.childNodes[2]];
     const stuck = parseFloat(getComputedStyle(nav).top) - nav.getBoundingClientRect().top; // to where the header sticks
     words.forEach((w, i) => {
@@ -37,24 +64,31 @@
     room.style.left = last.right - line.left + "px"; room.style.top = last.top - line.top + "px"; room.style.height = last.height + "px";
     if (typed && !desk.matches) write("");
     while (typed && !fits()) write([...typed].slice(0, -1).join("")); // a narrower window
+    if (canTie && !desk.matches && !calm.matches) tie();
+  }
+  // Where the two words are, and how large, a fraction t of the way to the header.
+  // They travel as one group. The second slides from under the first to beside it,
+  // clearing it sideways before it rises.
+  function place(t) {
+    const e = smooth(t), [A, B] = words;
+    const size = mix(A.from.h, A.to.h, e), ax = mix(A.from.x, A.to.x, e), ay = mix(A.from.y, A.to.y, e);
+    const across = smooth(clamp(t / 0.55)), up = smooth(clamp((t - 0.38) / 0.62));
+    const dx = mix((B.from.x - A.from.x) / A.from.h, (B.to.x - A.to.x) / A.to.h, across), dy = mix((B.from.y - A.from.y) / A.from.h, (B.to.y - A.to.y) / A.to.h, up);
+    return [[A, ax, ay], [B, ax + dx * size, ay + dy * size]].map(([w, x, top]) => {
+      const k = size / w.own.h;
+      return [x - w.own.x * k, top - w.own.y * k, k];
+    });
   }
   function moveName(y) {
-    const t = calm.matches ? +(y >= dockAt) : clamp(y / dockAt), e = smooth(t), [A, B] = words;
+    if (tied) { root.classList.remove("name-moving", "name-docked"); return; }
+    const t = calm.matches ? +(y >= dockAt) : clamp(y / dockAt);
     root.classList.toggle("name-moving", t > 0 && t < 1);
     root.classList.toggle("name-docked", t >= 1);
     if (typed && y > SLACK) erase();
     flown = t;
     caret.style.opacity = typed ? 1 : 1 - clamp((t - 0.04) / 0.22);
     if (t <= 0 || t >= 1) return;
-    // The two words travel as one group. The second slides from under the first to beside it,
-    // clearing it sideways before it rises.
-    const size = mix(A.from.h, A.to.h, e), ax = mix(A.from.x, A.to.x, e), ay = mix(A.from.y, A.to.y, e);
-    const across = smooth(clamp(t / 0.55)), up = smooth(clamp((t - 0.38) / 0.62));
-    const dx = mix((B.from.x - A.from.x) / A.from.h, (B.to.x - A.to.x) / A.to.h, across), dy = mix((B.from.y - A.from.y) / A.from.h, (B.to.y - A.to.y) / A.to.h, up);
-    [[A, ax, ay], [B, ax + dx * size, ay + dy * size]].forEach(([w, x, top]) => {
-      const k = size / w.own.h;
-      w.el.style.transform = `translate(${x - w.own.x * k}px, ${top - w.own.y * k}px) scale(${k})`;
-    });
+    place(t).forEach(([x, top, k], i) => { words[i].el.style.transform = `translate(${x}px, ${top}px) scale(${k})`; });
   }
 
   /* ---------- Type at the cursor ---------- */
