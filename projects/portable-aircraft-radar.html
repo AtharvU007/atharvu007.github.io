@@ -115,17 +115,17 @@
         <table class="parts">
           <thead><tr><th scope="col">Part</th><th scope="col">Connection</th><th scope="col">Job</th></tr></thead>
           <tbody>
-            <tr><td>Raspberry Pi 4B, 4 GB</td><td>Host</td><td>Decoding, sensor fusion and display</td></tr>
-            <tr><td>1090 MHz ADS-B receiver</td><td>USB</td><td>Live aircraft positions</td></tr>
-            <tr><td>u-blox 7 GPS</td><td>USB, 1 Hz</td><td>Where you are</td></tr>
-            <tr><td>LSM9DS1 9-axis IMU</td><td>I&#178;C</td><td>Heading, tilt and walking detection</td></tr>
-            <tr><td>7-inch 800&#215;480 touchscreen</td><td>DSI</td><td>Interface</td></tr>
-            <tr><td>10,000 mAh battery</td><td>Power</td><td>Untethered use</td></tr>
+            <tr><td>Raspberry Pi 4B, 4 GB</td><td>Host</td><td>Decoding, sensor fusion, and display</td></tr>
+            <tr><td>1090 MHz ADS-B receiver</td><td>USB 3.0</td><td>Live aircraft positions</td></tr>
+            <tr><td>u-blox 7 GPS</td><td>USB 2.0</td><td>Location information</td></tr>
+            <tr><td>LSM9DS1 9-axis IMU</td><td>I&#178;C</td><td>Heading, tilt, and walking detection</td></tr>
+            <tr><td>7-inch 800&#215;480 touchscreen</td><td>DSI, 5V/GND</td><td>Interface</td></tr>
+            <tr><td>10,000 mAh battery</td><td>USB C</td><td>Untethered use</td></tr>
           </tbody>
         </table>
-        <p>Everything sits in a 3D-printed enclosure. Flightradar24’s Pi24 image decodes the radio signal; the app reads its aircraft list and adds everything else.</p>
+        <p>Everything sits in a custom 3D-printed enclosure. Flightradar24’s Pi24 image decodes the radio signal. The app reads its aircraft list and synthesizes various databases to compute information and build the UI.</p>
         <div class="slots">
-          <div class="slot">Photo: the open enclosure, with the Pi, receiver, GPS and IMU visible.</div>
+          <div class="slot">Photo: the open enclosure, with the Pi, battery, receiver, GPS, and IMU visible.</div>
           <a href="../images/portable-aircraft-radar/connections-color.svg" target="_blank" rel="noopener">
             <img class="shot" src="../images/portable-aircraft-radar/connections-color.svg" width="1440" height="864" alt="Wiring diagram: a Raspberry Pi 4B connected to the touchscreen over DSI, the IMU over I2C, the ADS-B receiver and GPS over USB, and the battery through a BMS over USB-C. Opens full size.">
           </a>
