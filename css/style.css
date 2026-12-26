@@ -277,13 +277,14 @@ a.project-title:hover .name { color: var(--mark); }
 /* ---------- Project pages ---------- */
 .log { padding: 0 var(--pad) 72px; }
 .log p { margin: 0; }
-/* The red field runs behind the top of the first photo */
 .log-hero {
   display: flex; flex-wrap: wrap; gap: 40px;
   align-items: flex-end; justify-content: space-between;
   margin: 0 calc(-1 * var(--pad));
-  padding: 72px var(--pad) 200px;
+  padding: 72px var(--pad);
 }
+/* With a wide photo right after it, the red field runs behind the top of the photo */
+.log-hero:has(+ .wide) { padding-bottom: 200px; }
 .log-hero > div { flex: 1 1 520px; }
 /* A project page with no write-up yet: the red heading fills the screen down to the footer */
 .heading-only { display: flex; flex-direction: column; min-height: 100vh; }
@@ -480,7 +481,8 @@ a.project-title:hover .name { color: var(--mark); }
   .specs dd { font-size: 24px; }
   .specs dt { font-size: 13px; }
   .log { padding-bottom: 48px; }
-  .log-hero { padding-top: 40px; padding-bottom: 136px; gap: 24px; }
+  .log-hero { padding-top: 40px; padding-bottom: 48px; gap: 24px; }
+  .log-hero:has(+ .wide) { padding-bottom: 136px; }
   .log-hero > div, .facts { flex-basis: 100%; }
   .heading-only .log-hero { padding-bottom: 48px; }
   .slot.wide { margin-top: -104px; }
