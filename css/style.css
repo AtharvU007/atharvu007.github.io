@@ -120,10 +120,10 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .menu.is-open button svg { transform: rotate(180deg); }
 
 .menu-panel {
-  position: absolute; z-index: 1; top: 100%; right: var(--pad); width: 408px;
+  position: absolute; z-index: 1; top: 100%; right: 0; width: 408px;
   padding: 28px 0 16px;
   background: var(--page); color: var(--text);
-  border: 1px solid var(--line); border-top: 0;
+  border: 1px solid var(--line); border-width: 0 0 1px 1px; /* flush with the header and the screen's edge */
   box-shadow: 0 20px 40px rgb(0 0 0 / 0.28);
   /* Unrolls from the header's edge. The negative insets leave room for the shadow. */
   visibility: hidden; clip-path: inset(0 -60px 100% -60px);
