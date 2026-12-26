@@ -94,7 +94,7 @@
     blink.classList.remove("full"); void blink.offsetWidth; // restart the nudge
     if (full) blink.classList.add("full");
     const door = !full && DOORS[plain(typed)];
-    if (door) leaving = setTimeout(() => { location.href = door; }, 700); // a beat to see it land
+    if (door) leaving = setTimeout(() => { location.href = door; }, 250); // a beat to see it land
     blink.classList.add("steady"); clearTimeout(still); still = setTimeout(() => blink.classList.remove("steady"), 450); // solid while typing
   }
   function erase() {
