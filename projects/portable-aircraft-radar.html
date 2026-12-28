@@ -181,7 +181,21 @@
             <div><dt>Measured</dt><dd>Moving and unplugging the GPS changed nothing, which ruled out a magnet in its base. Flipping the device showed a constant &#8722;1.19 gauss offset that moved with the sensor.</dd></div>
             <div><dt>Changed</dt><dd>The calibration fit now centers on the average reading instead of zero, so a fixed offset subtracts out.</dd></div>
           </dl>
-          <div class="slot plot">Plot: magnetometer readings before and after calibration.</div>
+          <figure class="plot-figure">
+            <picture class="for-dark">
+              <source media="(max-width: 540px)" srcset="../images/portable-aircraft-radar/compass-field-small-dark.svg">
+              <source media="(max-width: 899px)" srcset="../images/portable-aircraft-radar/compass-field-medium-dark.svg">
+              <source media="(max-width: 1199px)" srcset="../images/portable-aircraft-radar/compass-field-compact-dark.svg">
+              <img class="shot" src="../images/portable-aircraft-radar/compass-field-wide-dark.svg" width="720" height="288" loading="lazy" alt="Plot of magnetic field strength over 78 seconds while the radar is turned and flipped over. Before calibration it sits near 1.5 gauss and drops as low as 0.7 when the radar is turned over. After calibration it stays near 0.42 gauss.">
+            </picture>
+            <picture class="for-light">
+              <source media="(max-width: 540px)" srcset="../images/portable-aircraft-radar/compass-field-small-light.svg">
+              <source media="(max-width: 899px)" srcset="../images/portable-aircraft-radar/compass-field-medium-light.svg">
+              <source media="(max-width: 1199px)" srcset="../images/portable-aircraft-radar/compass-field-compact-light.svg">
+              <img class="shot" src="../images/portable-aircraft-radar/compass-field-wide-light.svg" width="720" height="288" loading="lazy" alt="Plot of magnetic field strength over 78 seconds while the radar is turned and flipped over. Before calibration it sits near 1.5 gauss and drops as low as 0.7 when the radar is turned over. After calibration it stays near 0.42 gauss.">
+            </picture>
+            <figcaption>The same 390 readings before and after calibration, taken while turning the radar and flipping it over. Earth’s field doesn’t change when the radar turns, so a calibrated compass should read the same strength throughout.</figcaption>
+          </figure>
         </article>
         <article class="bug">
           <h3>The IMU wasn’t the part I planned for</h3>
