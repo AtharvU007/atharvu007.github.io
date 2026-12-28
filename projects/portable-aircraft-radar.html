@@ -227,7 +227,14 @@
     <section class="log-row">
       <h2>Working offline</h2>
       <div class="log-body">
-        <p>The radar doesn’t need internet. Aircraft types, airline routes, airports, and maps are all stored on the device. The sky view alone uses 6.27 million building outlines plus terrain for all of Pennsylvania, packed into 126 MB. The app loads only the map squares around you.</p>
+        <p>The radar doesn’t need internet. Planes broadcast an ID, a callsign, and their position, but not their route or model. The radar looks those up in 176 MB of data stored on the device.</p>
+        <dl class="specs">
+          <div><dt>callsigns with a known route</dt><dd>630,045</dd></div>
+          <div><dt>aircraft, looked up by ID</dt><dd>599,150</dd></div>
+          <div><dt>building outlines across Pennsylvania</dt><dd>6.27 million</dd></div>
+        </dl>
+        <p>The buildings and terrain for the sky view take up 131 MB. The map is split into squares about 2 km wide, and the app opens only the nine around the radar. At CMU, that’s about 0.5 MB of buildings.</p>
+        <p>One callsign can cover several flights, so the radar checks each leg against the plane’s position, direction, and altitude. If none fits, it leaves the route blank instead of guessing.</p>
       </div>
     </section>
 
