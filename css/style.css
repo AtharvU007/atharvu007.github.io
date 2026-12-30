@@ -341,6 +341,7 @@ a.project-title:hover .name { color: var(--mark); }
 
 /* A plot saved once for each theme: only the current theme's version shows */
 .plot-figure { margin: 12px 0 0; }
+.bug .plot-figure { margin-top: 28px; }
 .plot-figure figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--quiet); }
 .for-light, :root[data-theme="light"] .for-dark { display: none; }
 :root[data-theme="light"] .for-light { display: inline; }
